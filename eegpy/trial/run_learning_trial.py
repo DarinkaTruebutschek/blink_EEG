@@ -1,13 +1,8 @@
 """Purpose: shows one trial of the learning phase (also used in the test phase):
 fixation (1 s) -> T1 -> ISI -> mask -> fixation (1 s) -> T2 -> ISI -> mask -> delay (2 s).
-When T2 is missing (omission), only the fixation cross is shown in its place; the mask still follows.
-If P['maskT2'] is False, T2 is not followed by a mask.
-The mask contrast must have been set before with set_mask_contrast.
 
-Input:  D        screen with stimuli (prep_stimuli)
-        P        settings (params.py)
-        trial    one trial of the trial list (with T1position and T2position)
-Output: timing   when everything appeared, to check the timing afterwards (seconds)
+The mask is set in run_learning.py
+
 """
 from show_frames import show_frames
 
@@ -29,7 +24,7 @@ def run_learning_trial(D, P, trial):
     else:
         T2Offset = show_frames(D, F['delay'], '')                 # delay directly after T2
         mask2 = 0
-
+# These are expected values from the original code
     timing = {'T1Duration': ISI1Onset - T1Onset,       # should be 0.0167
               'mask1Onset': mask1Onset - T1Onset,      # should be 0.0333
               'T2Onset': T2Onset - T1Onset,            # should be 1.2667
