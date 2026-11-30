@@ -64,7 +64,10 @@ def get_params():
     P['nReversalsMax'] = 16
     P['factorUnseen'] = 1.5            # non-conscious blocks: threshold x 1.5
     P['factorSeen'] = 0.5              # conscious blocks: threshold x 0.5
-    P['practiceContrasts'] = [0.03, 0.03, 0.03, 0.1, 0.1, 0.1]
+    # practice trials before the calibration: 3 x 0.03 and 3 x 0.1 (weak masks, as in the
+    # manuscript), then 2 x 0.95 (strong masks, so participants also experience a target they
+    # probably cannot see)
+    P['practiceContrasts'] = [0.03, 0.03, 0.03, 0.1, 0.1, 0.1, 0.95, 0.95]
 
     # ---------------- Learning phase ----------------
     # 4 duplets and 1 omission kind -> 5 x 5 + 1 = 26 trials per miniblock folllowing de Bruijne: 80% duplets, 20% omissions
