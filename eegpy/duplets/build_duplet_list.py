@@ -5,6 +5,8 @@ This takes a few seconds; write_duplet_list saves the result.
 
 Input:  P      settings (params.py)
 Output: rows   list of combinations
+
+! this is a left over from before predetermining the list of duplets
 """
 import itertools
 
