@@ -1,7 +1,7 @@
 """Purpose: gives every trial its positions.
-It adds:  T1position            where T1 is shown (1-16)
-          T2position            where T2 is shown (1-16), 0 = T2 is missing
-          predictedT2position   where T2 belongs after this T1 (0 = no prediction)
+It adds:  T1position 
+          T2position 
+          predictedT2position
 Deviants and random deviants get their T2 (and random deviants their T1) later,
 from add_deviant_positions.
 
