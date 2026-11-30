@@ -142,6 +142,11 @@ def main():
     except AbortExperiment:
         aborted = True
         print('Stopped with ESCAPE.')
+    except Exception:
+        # an unexpected error: save the data collected so far, then show the error
+        save_data(dataFile + '_partial', data)
+        print('An error stopped the task. The data collected so far are saved as _partial.')
+        raise
     finally:
         close_screen(D)
 
