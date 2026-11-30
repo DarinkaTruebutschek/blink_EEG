@@ -3,7 +3,7 @@
 """
 from add_paths import add_paths
 
-add_paths()   # makes the functions in the subfolders available
+add_paths()   
 
 from rules_label import rules_label
 from write_duplet_list import write_duplet_list
