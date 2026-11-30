@@ -41,7 +41,7 @@ def main():
 
     trialList = make_calib_trials(P)
 
-    # ---- staircase variables (same names as in the original code)
+    #staircase variables (same names as in the original code)
     nReversals = {'a': 0, 'b': 0}
     reversalPosition = {'a': [], 'b': []}   # which trials of a staircase were reversals (1 = first)
     maskC = {'a': [P['startContrast'][0]], 'b': [P['startContrast'][1]], 'blank': []}
@@ -58,10 +58,10 @@ def main():
         text_msg(D, P['text']['calibInst'])
         get_key(['space'])
 
-        # ---- example trial (slow, with explanations)
+        #example trial (slow, with explanations)
         run_example_trial(D, P)
 
-        # ---- practice trials (weak masks)
+        #practice trials (weak masks)
         text_msg(D, P['text']['practice'])
         get_key(['space'])
         countdown(D)
@@ -70,7 +70,7 @@ def main():
                              'ITI': random.choice(P['ITI'])}
             data['practice'].append(run_calib_trial(D, P, practiceTrial, contrast))
 
-        # ---- calibration
+        #calibration
         text_msg(D, P['text']['calibStart'])
         get_key(['space'])
         countdown(D)
@@ -143,7 +143,7 @@ def main():
         print('Data so far saved. No threshold was computed.')
         return
 
-    # ---- threshold: mean mask contrast at the last 4 reversals of each staircase, averaged
+    #threshold: mean mask contrast at the last 4 reversals of each staircase, averaged
     warnings = []
     thresholdValue = {'a': None, 'b': None, 'c': None}
     nUsed = P['nReversalsUsed']
