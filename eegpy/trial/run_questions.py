@@ -59,7 +59,7 @@ def run_questions(D, P, trial):
         result['T1correct'] = ''
 
     #T2
-    if trial['T2position'] > 0;
+    if trial['T2position'] > 0:
         if result['T2answer'] == trial['T2position']:
             result['T2correct'] = 1
         else: 
