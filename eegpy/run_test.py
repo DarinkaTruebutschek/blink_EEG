@@ -16,7 +16,7 @@ from psychopy import core
 
 from add_paths import add_paths
 
-add_paths()   # makes the functions in the subfolders available
+add_paths()   
 
 from abort_experiment import AbortExperiment
 from add_deviant_positions import add_deviant_positions
@@ -40,7 +40,7 @@ from text_msg import text_msg
 
 
 def main():
-    # ---------------------------------------------------------------- PREPARATION
+    #PREPARATION
     P = get_params()
     info = ask_participant_info('Test phase')
     if info is None:
@@ -84,7 +84,7 @@ def main():
     check_test_trials(trials, pos, P)
     nMiniblocks = max(t['Miniblock_no'] for t in trials)
 
-    # ---------------------------------------------------------------- RUN
+    #RUN
     data = {'info': info, 'pos': pos, 'threshold': threshold, 'phase': 'test', 'trials': []}
     D = open_screen(P)
     D = prep_stimuli(D)
@@ -159,7 +159,7 @@ def main():
     finally:
         close_screen(D)
 
-    # ---------------------------------------------------------------- SAVE
+    #SAVE
     data['contrastNow'] = dict(contrast)   # mask contrasts at the end (after the corrections)
     if aborted:
         save_data(dataFile + '_partial', data)
