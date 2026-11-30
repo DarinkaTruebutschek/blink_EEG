@@ -29,7 +29,7 @@ eegpy/
 
 **general/**: `abort_experiment.py`, `ask_participant_info.py`, `load_threshold.py`, `save_data.py`
 
-**screen/**: `open_screen.py`, `find_positions.py`, `prep_mask.py`, `prep_stimuli.py`, `draw_fixation.py`, `draw_target.py`, `draw_mask.py`, `set_mask_contrast.py`, `show_frames.py`, `show_fixation.py`, `text_msg.py`, `countdown.py`, `close_screen.py`
+**screen/**: `open_screen.py`, `fix_mac_events.py`, `find_positions.py`, `prep_mask.py`, `prep_stimuli.py`, `draw_fixation.py`, `draw_target.py`, `draw_mask.py`, `set_mask_contrast.py`, `show_frames.py`, `show_fixation.py`, `text_msg.py`, `countdown.py`, `close_screen.py`
 
 **responses/**: `get_key.py`, `get_rating.py`, `get_letter.py`, `get_location_mouse.py`
 
