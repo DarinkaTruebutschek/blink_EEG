@@ -27,7 +27,7 @@ eegpy/
     control/                trial lists of the two control tasks, random balanced positions, and their check
 ```
 
-**general/**: `abort_experiment.py`, `ask_participant_info.py`, `load_threshold.py`, `save_data.py`
+**general/**: `abort_experiment.py`, `ask_participant_info.py`, `load_threshold.py`, `save_data.py`, `resume_checkpoint.py`
 
 **screen/**: `open_screen.py`, `fix_mac_events.py`, `find_positions.py`, `prep_mask.py`, `prep_stimuli.py`, `draw_fixation.py`, `draw_target.py`, `draw_mask.py`, `set_mask_contrast.py`, `show_frames.py`, `show_fixation.py`, `text_msg.py`, `countdown.py`, `close_screen.py`
 
@@ -53,6 +53,14 @@ eegpy/
    (they only need the calibration; when they are run is still to be decided).
 
 ESCAPE stops a task at any question screen; the data so far are saved.
+
+**Continuing after a crash (test and control test):** the progress is saved at the start and after
+every miniblock. If the task crashes or is stopped with ESCAPE, start it again with the same ID and
+session: a dialog offers to continue from the miniblock that was not finished (with the same trial
+list and the mask contrasts from that point), or to start over (the old file is kept as
+`_partial_old_<date_time>`). The interrupted miniblock is run again from its first trial; its
+unfinished trials are kept in `interruptedTrials` and every restart is listed in `resumes`.
+See `general/resume_checkpoint.py`.
 
 ## Settings to know
 
