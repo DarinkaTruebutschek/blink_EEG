@@ -9,7 +9,10 @@ Output in Data/ControlLearning:
     P<id>_S<session>_controlLearning.json     all data
     P<id>_S<session>_controlLearning.csv      one row per trial
 ESCAPE stops the task; the data collected so far are saved.
+If the task stops (crash or ESCAPE), start it again with the same ID and session: it offers to
+continue from the miniblock where it stopped (see general/resume_checkpoint.py).
 """
+import copy
 import os
 
 from psychopy import core
@@ -30,6 +33,8 @@ from make_control_learning_trials import make_control_learning_trials
 from open_screen import open_screen
 from params import get_params
 from prep_stimuli import prep_stimuli
+from resume_checkpoint import (archive_partial, ask_resume, clean_for_final, load_checkpoint,
+                               resume_from, save_checkpoint)
 from run_learning_trial import run_learning_trial
 from run_questions import run_questions
 from save_data import save_data
@@ -61,14 +66,31 @@ def main():
     info['responseMode'] = P['responseMode']
     print('Location answers: %s' % P['responseMode'])
 
-    # trial list: as in the learning phase, but with random positions
-    trials = make_control_learning_trials(P, info['idNumber'])
-    trials = add_random_positions(trials, P)
-    check_control_trials(trials, P, 'Control learning phase')
+    # saved progress of this participant and session (after a crash or ESCAPE): the spawn point
+    saved = load_checkpoint(dataFile)
+    resume = False
+    if saved is not None:
+        resume = ask_resume(saved, 'Control learning phase')
+        if resume is None:
+            return
+        if not resume:
+            archive_partial(dataFile)
+
+    if resume:
+        data, trials, contrast, startMiniblock = resume_from(saved, info)
+    else:
+        # trial list: as in the learning phase, but with random positions
+        trials = make_control_learning_trials(P, info['idNumber'])
+        trials = add_random_positions(trials, P)
+        check_control_trials(trials, P, 'Control learning phase')
+        data = {'info': info, 'threshold': threshold, 'phase': 'controlLearning', 'trials': []}
+        data['plannedTrials'] = copy.deepcopy(trials)   # needed to continue after a crash
+        startMiniblock = 1
     nMiniblocks = max(t['Miniblock_no'] for t in trials)
+    if not resume:
+        save_checkpoint(dataFile, data, 0, contrast, nMiniblocks)   # spawn point at the start
 
     # ---------------------------------------------------------------- RUN
-    data = {'info': info, 'threshold': threshold, 'phase': 'controlLearning', 'trials': []}
     D = open_screen(P)
     D = prep_stimuli(D)
     aborted = False
@@ -79,7 +101,7 @@ def main():
             text_msg(D, P['text']['learnInst'])
         get_key(['space'])
 
-        for miniblocki in range(1, nMiniblocks + 1):
+        for miniblocki in range(startMiniblock, nMiniblocks + 1):
             block = [t for t in trials if t['Miniblock_no'] == miniblocki]
             vis = block[0]['visibility']   # 'seen' or 'unseen'
 
@@ -128,9 +150,8 @@ def main():
                              trial['T2position'], trial['T1answer'], trial['T2answer'],
                              trial['T1visibility'], trial['T2visibility'], trial['maskContrast']))
 
-            # save after every miniblock, in case something goes wrong
-            data['contrastNow'] = dict(contrast)
-            save_data(dataFile + '_partial', data)
+            # save after every miniblock (spawn point), in case something goes wrong
+            save_checkpoint(dataFile, data, miniblocki, contrast, nMiniblocks)
 
             # break between the miniblocks
             if miniblocki < nMiniblocks:
@@ -146,6 +167,7 @@ def main():
         # an unexpected error: save the data collected so far, then show the error
         save_data(dataFile + '_partial', data)
         print('An error stopped the task. The data collected so far are saved as _partial.')
+        print('Start the task again with the same ID and session to continue from the last unfinished miniblock.')
         raise
     finally:
         close_screen(D)
@@ -155,8 +177,9 @@ def main():
     if aborted:
         save_data(dataFile + '_partial', data)
         print('Data so far saved in %s_partial.json / .csv' % dataFile)
+        print('Start the task again with the same ID and session to continue from the last unfinished miniblock.')
     else:
-        save_data(dataFile, data)
+        save_data(dataFile, clean_for_final(data))
         for ext in ('.json', '.csv'):
             if os.path.isfile(dataFile + '_partial' + ext):
                 os.remove(dataFile + '_partial' + ext)

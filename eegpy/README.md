@@ -54,7 +54,7 @@ eegpy/
 
 ESCAPE stops a task at any question screen; the data so far are saved.
 
-**Continuing after a crash (test and control test):** the progress is saved at the start and after
+**Continuing after a crash (learning, test, control learning and control test):** the progress is saved at the start and after
 every miniblock. If the task crashes or is stopped with ESCAPE, start it again with the same ID and
 session: a dialog offers to continue from the miniblock that was not finished (with the same trial
 list and the mask contrasts from that point), or to start over (the old file is kept as
