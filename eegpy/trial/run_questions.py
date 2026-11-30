@@ -1,15 +1,4 @@
-"""Purpose: the four questions after a trial, then the ITI (letter version of the original code):
-1. '1?'      where was the first target? 16 letters are shown on the circle; type the letter,
-             or (P['responseMode'] = 'mouse') move the cursor from the centre onto the letter
-2. '2?'      where was the second target?
-3. 'Seen 1?' visibility of the first target (1-4)
-4. 'Seen 2?' visibility of the second target (1-4)
-The letters are shuffled on every trial, as in the original code. No time limit.
-
-Input:  D        screen with stimuli (prep_stimuli)
-        P        settings (params.py)
-        trial    the trial that was just shown
-Output: result   answers, response times and whether the locations were correct
+"""Purpose: the questiosn after the trials,same for the letters or mouse condition. 
 """
 import random
 
@@ -27,7 +16,7 @@ def run_questions(D, P, trial):
     random.shuffle(letters)   # letters[0] is shown at position 1, letters[1] at position 2, ...
     result = {'letters': ''.join(letters), 'responseMode': P['responseMode']}
 
-    # questions 1 and 2: the locations
+    # questions 1 and 2 -> the locations
     for targeti in (1, 2):
         for posi in range(P['nPositions']):
             D['letters'][posi].text = letters[posi]
@@ -47,25 +36,35 @@ def run_questions(D, P, trial):
         result['T%danswerRT' % targeti] = RT
         core.wait(P['afterResponse'])
 
-    # questions 3 and 4: visibility
+    # questions 3 and 4 -> visibility
     text_msg(D, P['text']['vis1'])
     result['T1visibility'], result['T1visibilityRT'] = get_rating()
     core.wait(P['afterResponse'])
     text_msg(D, P['text']['vis2'])
     result['T2visibility'], result['T2visibilityRT'] = get_rating()
 
-    # ITI: one of the possible durations, at random
+    # one of the ITI jitters between 333 and 666ms like in the code and manuscript
     ITI = random.choice(P['ITI'])
     show_fixation(D, ITI)
     result['ITI'] = ITI
 
-    # were the locations correct? ('' = this target was not shown)
+    # were the locations correct? 
+    #T1
     if trial['T1position'] > 0:
-        result['T1correct'] = int(result['T1answer'] == trial['T1position'])
-    else:
+        if result['T1answer'] == trial ['T1position']:
+            result['T1correct'] = 1
+        else: 
+            result['T1correct'] = 0
+    else:                                            #T1 omitted -> but should not be the case
         result['T1correct'] = ''
-    if trial['T2position'] > 0:
-        result['T2correct'] = int(result['T2answer'] == trial['T2position'])
-    else:
+
+    #T2
+    if trial['T2position'] > 0;
+        if result['T2answer'] == trial['T2position']:
+            result['T2correct'] = 1
+        else: 
+            result['T2correct'] = 0
+    else:                                            #omission
         result['T2correct'] = ''
+
     return result
