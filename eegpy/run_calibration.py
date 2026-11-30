@@ -61,7 +61,7 @@ def main():
         #example trial (slow, with explanations)
         run_example_trial(D, P)
 
-        #practice trials (weak masks)
+        #practice trials (weak masks, then two strong masks)
         text_msg(D, P['text']['practice'])
         get_key(['space'])
         countdown(D)
