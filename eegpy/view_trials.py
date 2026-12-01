@@ -1,18 +1,4 @@
-"""Purpose: shows the data of one task trial by trial as a neat page in the web browser, instead
-of the raw .csv in Excel. Nothing is uploaded: the page is a file next to the data file.
-
-How to use:
-    python view_trials.py                      a window asks which .csv to open (starts in ~/Desktop/Data)
-    python view_trials.py path/to/file.csv     opens that file directly
-
-It works for the learning phase, test phase, control tasks and calibration (also _partial files).
-The page is saved as <data file>_view.html and opened in the browser. On the page:
-    - one section per miniblock (seen / unseen, mask contrast from start to end)
-    - per trial: what was shown, what was answered, the error in positions and the ratings
-      (green = exact, yellow = 1 position off, red = further off)
-    - filters for miniblock, seen/unseen and trial type, and a switch to show the reaction times
-      and the timing of the frames
-Needs only standard Python (no PsychoPy), so it can be run with any Python 3.
+"""Cleaner view of excel output
 """
 import csv
 import html
