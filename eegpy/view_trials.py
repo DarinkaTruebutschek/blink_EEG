@@ -159,7 +159,6 @@ td.left { text-align: left; }
 .off { background: var(--off); color: var(--off-t); }
 .muted { color: var(--muted); }
 .type { display: inline-block; padding: 0 7px; border-radius: 9px; background: var(--chip); font-size: 12px; }
-.rating { letter-spacing: 1px; }
 .extra { display: none; }
 body.showExtra .extra { display: table-cell; }
 .empty { padding: 30px; text-align: center; color: var(--muted); }
@@ -204,8 +203,7 @@ function errCell(truePos, answer, cls) {
 const RATING = {1: 'not seen', 2: 'glimpse', 3: 'almost clear', 4: 'clear'};
 function ratingCell(r, cls) {
   if (blank(r)) return '<td class="' + (cls || '') + ' muted">–</td>';
-  const dots = '●'.repeat(r) + '<span class="muted">' + '○'.repeat(Math.max(0, 4 - r)) + '</span>';
-  return '<td class="' + (cls || '') + '" title="' + (RATING[r] || '') + '"><span class="rating">' + dots + '</span> ' + r + '</td>';
+  return '<td class="' + (cls || '') + '" title="' + (RATING[r] || '') + '">' + esc(r) + '</td>';
 }
 const TYPE = {valid: 'valid', omission: 'omission', deviant: 'deviant', randomDeviant: 'random deviant'};
 
@@ -250,7 +248,7 @@ function taskTable(rows) {
   const head =
     '<tr><th rowspan="2">Trial</th><th rowspan="2">Type</th><th rowspan="2">Duplet</th>' +
     '<th colspan="4" class="grp">T1</th><th colspan="4" class="grp">T2</th>' +
-    '<th rowspan="2" class="grp">Mask</th><th rowspan="2">Letters</th>' +
+    '<th rowspan="2" class="grp">Mask</th>' +
     '<th colspan="4" class="grp extra">Reaction times (s)</th><th colspan="5" class="grp extra">Timing (s)</th></tr>' +
     '<tr><th class="grp">shown at</th><th>answer</th><th>error</th><th>rating</th>' +
     '<th class="grp">shown at</th><th>answer</th><th>error</th><th>rating</th>' +
@@ -267,13 +265,14 @@ function taskTable(rows) {
     const t2err = t.T2position > 0 ? errCell(t.T2position, t.T2answer, '')
       : errCell(t.predictedT2position, t.T2answer, '').replace('<td class="', '<td title="distance from the predicted T2" class="');
     const duplet = blank(t.T1duplet) || t.T1duplet === 0 ? '<span class="muted">–</span>' :
-      ((t.visibility === 'seen' ? X.seenSet : t.visibility === 'unseen' ? X.unseenSet : '') || '') + t.T1duplet;
+      ((t.visibility === 'seen' ? X.seenSet : t.visibility === 'unseen' ? X.unseenSet : '') || '') + t.T1duplet +
+      (t.predictedT2position > 0 ? ' <span class="muted">(' + t.T1position + ' → ' + t.predictedT2position + ')</span>' : '');
     return '<tr><td>' + fmt(t.Trial_no) + '</td>' +
       '<td><span class="type">' + esc(TYPE[t.trialType] || t.trialType || '') + '</span></td>' +
       '<td>' + duplet + '</td>' +
       '<td class="grp">' + fmt(t.T1position) + '</td><td>' + fmt(t.T1answer) + '</td>' + errCell(t.T1position, t.T1answer, '') + ratingCell(t.T1visibility) +
       '<td class="grp">' + t2shown + t2note + '</td><td>' + fmt(t.T2answer) + '</td>' + t2err + ratingCell(t.T2visibility) +
-      '<td class="grp">' + fmt(t.maskContrast, 3) + '</td><td class="muted">' + fmt(t.letters) + '</td>' +
+      '<td class="grp">' + fmt(t.maskContrast, 3) + '</td>' +
       '<td class="grp extra">' + fmt(t.T1answerRT, 2) + '</td><td class="extra">' + fmt(t.T2answerRT, 2) + '</td>' +
       '<td class="extra">' + fmt(t.T1visibilityRT, 2) + '</td><td class="extra">' + fmt(t.T2visibilityRT, 2) + '</td>' +
       '<td class="grp extra">' + fmt(t.T1Duration, 4) + '</td><td class="extra">' + fmt(t.mask1Onset, 4) + '</td>' +
