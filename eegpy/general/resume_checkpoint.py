@@ -38,10 +38,12 @@ def load_checkpoint(dataFile):
             saved = json.load(f)
     except (OSError, ValueError):
         print('WARNING: %s exists but cannot be read; it cannot be used to continue.' % fileName)
+        archive_partial(dataFile)   # keep it: the new run would otherwise overwrite it
         return None
     if 'checkpoint' not in saved or 'plannedTrials' not in saved:
         print('WARNING: %s was saved by an older version without a checkpoint; '
               'it cannot be used to continue.' % fileName)
+        archive_partial(dataFile)   # keep it: the new run would otherwise overwrite it
         return None
     return saved
 
