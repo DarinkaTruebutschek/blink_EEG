@@ -102,12 +102,12 @@ PAGE = r"""<!doctype html>
 :root {
   --bg: #f7f7f5; --panel: #ffffff; --text: #1d1d1f; --muted: #6b6b70; --line: #e3e3e0;
   --head: #f0f0ec; --exact: #d9f2dd; --exact-t: #17632a; --near: #fbefc8; --near-t: #7a5a00;
-  --off: #f9dcd9; --off-t: #9b2a1f; --seen: #D95319; --unseen: #0072BD; --chip: #ececea;
+  --off: #f9dcd9; --off-t: #9b2a1f; --pred: #5b3fa8; --predbg: #ebe5fb; --seen: #D95319; --unseen: #0072BD; --chip: #ececea;
 }
 @media (prefers-color-scheme: dark) {
   :root { --bg: #161618; --panel: #1f1f22; --text: #ececec; --muted: #9a9aa0; --line: #333337;
     --head: #29292d; --exact: #1f3d26; --exact-t: #8fdc9f; --near: #3d3519; --near-t: #f0d27a;
-    --off: #45231f; --off-t: #f3a197; --chip: #2c2c30; }
+    --off: #45231f; --off-t: #f3a197; --pred: #c9b6ff; --predbg: #352b52; --chip: #2c2c30; }
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text);
@@ -144,6 +144,8 @@ td.left { text-align: left; }
 .near { background: var(--near); color: var(--near-t); font-weight: 600; }
 .off { background: var(--off); color: var(--off-t); }
 .muted { color: var(--muted); }
+.pred { display: inline-block; padding: 0 6px; border-radius: 9px; font-size: 11px; font-weight: 600;
+  background: var(--predbg); color: var(--pred); }
 .type { display: inline-block; padding: 0 7px; border-radius: 9px; background: var(--chip); font-size: 12px; }
 .extra { display: none; }
 body.showExtra .extra { display: table-cell; }
@@ -165,6 +167,7 @@ body.showExtra .extra { display: table-cell; }
   <div class="legend">
     <span class="pill exact">exact</span><span class="pill near">1 position off</span>
     <span class="pill off">further off</span>
+    <span class="pill pred">at pred. = T2 answer at the predicted position (deviant / omission)</span>
   </div>
 </div>
 <main id="main"></main>
@@ -190,6 +193,12 @@ const RATING = {1: 'not seen', 2: 'glimpse', 3: 'almost clear', 4: 'clear'};
 function ratingCell(r, cls) {
   if (blank(r)) return '<td class="' + (cls || '') + ' muted">–</td>';
   return '<td class="' + (cls || '') + '" title="' + (RATING[r] || '') + '">' + esc(r) + '</td>';
+}
+// deviant / omission: T2 answer within 1 position of the PREDICTED T2 (the answer follows the prediction)
+function predTag(t) {
+  if (blank(t.T2answer) || !(t.predictedT2position > 0) || t.T2position === t.predictedT2position) return '';
+  if (Math.abs(offset(t.predictedT2position, t.T2answer)) > 1) return '';
+  return ' <span class="pred" title="answer within 1 position of the predicted T2">at pred.</span>';
 }
 const TYPE = {valid: 'valid', omission: 'omission', deviant: 'deviant', randomDeviant: 'random deviant'};
 
@@ -257,7 +266,7 @@ function taskTable(rows) {
       '<td><span class="type">' + esc(TYPE[t.trialType] || t.trialType || '') + '</span></td>' +
       '<td>' + duplet + '</td>' +
       '<td class="grp">' + fmt(t.T1position) + '</td><td>' + fmt(t.T1answer) + '</td>' + errCell(t.T1position, t.T1answer, '') + ratingCell(t.T1visibility) +
-      '<td class="grp">' + t2shown + t2note + '</td><td>' + fmt(t.T2answer) + '</td>' + t2err + ratingCell(t.T2visibility) +
+      '<td class="grp">' + t2shown + t2note + '</td><td>' + fmt(t.T2answer) + predTag(t) + '</td>' + t2err + ratingCell(t.T2visibility) +
       '<td class="grp">' + fmt(t.maskContrast, 3) + '</td>' +
       '<td class="grp extra">' + fmt(t.T1answerRT, 2) + '</td><td class="extra">' + fmt(t.T2answerRT, 2) + '</td>' +
       '<td class="extra">' + fmt(t.T1visibilityRT, 2) + '</td><td class="extra">' + fmt(t.T2visibilityRT, 2) + '</td>' +
