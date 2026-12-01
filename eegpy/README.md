@@ -80,5 +80,10 @@ In `params.py`:
 
 ## Data
 
+To look at a data file trial by trial, run `python view_trials.py` (any Python 3, PsychoPy not needed) and choose a
+`.csv` in `~/Desktop/Data`. It makes `<file>_view.html` next to the data and opens it in the browser:
+one table per miniblock with what was shown, what was answered, the error in positions (coloured) and
+the ratings, with filters for miniblock, seen/unseen and trial type. Nothing is uploaded.
+
 Saved in the folder `Data` on the desktop (`~/Desktop/Data`), as `.json` (everything) and `.csv` (one row per trial).
 + the convergence graph
