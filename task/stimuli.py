@@ -62,6 +62,25 @@ def make_question(win):
                            color=grey(config.TEXT_GREY), colorSpace="rgb255")
 
 
+def make_placeholders(win):
+    """The 16 circular placeholders for the localization answer."""
+    return [visual.Circle(win, radius=config.PLACEHOLDER_RADIUS, edges=64, pos=geometry.position_xy(p),
+                          fillColor=grey(config.PLACEHOLDER_GREY), lineColor=None, colorSpace="rgb255")
+            for p in range(1, config.N_POSITIONS + 1)]
+
+
+def make_cursor(win):
+    """The cursor for the localization answer: a dot moved with the mouse."""
+    return visual.Circle(win, radius=config.CURSOR_RADIUS, edges=32,
+                         fillColor=grey(config.CURSOR_GREY), lineColor=None, colorSpace="rgb255")
+
+
+def make_prompt(win):
+    """A short question above the fixation cross (e.g. "1?"); its text is set when it is used."""
+    return visual.TextStim(win, text="", pos=(0, config.QUESTION_Y), height=config.TEXT_HEIGHT,
+                           color=grey(config.TEXT_GREY), colorSpace="rgb255")
+
+
 PHOTODIODE_CORNERS = {"bottom_left": (-1, -1), "bottom_right": (1, -1),
                       "top_left": (-1, 1), "top_right": (1, 1)}
 
@@ -93,7 +112,10 @@ def make_stimuli(win):
             "target": make_target(win),
             "mask": make_mask(win),
             "question": make_question(win),
-            "photodiode": make_photodiode(win)}
+            "photodiode": make_photodiode(win),
+            "placeholders": make_placeholders(win),
+            "cursor": make_cursor(win),
+            "prompt": make_prompt(win)}
 
 
 def mask_grey(contrast):
@@ -131,3 +153,8 @@ def draw_mask(stim):
     """Draw the mask around all 16 positions (whatever the target position)."""
     for r in stim["mask"]:
         r.draw()
+
+
+def draw_placeholders(stim):
+    for circle in stim["placeholders"]:
+        circle.draw()

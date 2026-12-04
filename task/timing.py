@@ -6,19 +6,34 @@ Most durations are the same at every refresh rate. Target, ISI and mask are set 
 rate in config.py (e.g. the target is 16.7 ms at 60 and 120 Hz but 20 ms at 100 Hz), and the
 task only runs at the rates listed there. If a duration cannot be shown at the measured rate,
 the task stops instead of silently changing the timing.
+
+show_frames() shows a screen for a number of frames (it only needs the window, so this module
+still does not import PsychoPy).
 """
 import config
 
 
 def measure_refresh(win):
-    """Measure the refresh rate of the window (Hz)."""
-    # PsychoPy flips the window repeatedly (after 20 warm-up frames) until 20 frame intervals
-    # in a row have a standard deviation below 1 ms (trying at most 200 frames), and returns
-    # the rate from them; None if that never happens
-    rate = win.getActualFrameRate(nIdentical=20, nMaxFrames=200, nWarmUpFrames=20, threshold=1)
-    if rate is None:
-        raise RuntimeError("Could not measure a stable refresh rate.")
-    return rate
+    """Measure the refresh rate of the window (Hz). Measures again (up to REFRESH_ATTEMPTS
+    times) if the result is not close to one of the rates the task is set up for, e.g. when
+    frames were dropped while the window was still opening."""
+    measured = []
+    for _ in range(config.REFRESH_ATTEMPTS):
+        # PsychoPy flips the window repeatedly (after 20 warm-up frames) until 20 frame
+        # intervals in a row have a standard deviation below 1 ms (trying at most 200 frames),
+        # and returns the rate from them; None if that never happens
+        rate = win.getActualFrameRate(nIdentical=20, nMaxFrames=200, nWarmUpFrames=20, threshold=1)
+        if rate is not None and supported(rate):
+            return rate
+        measured.append("unstable" if rate is None else f"{rate:.1f} Hz")
+        print(f"Refresh rate measurement {len(measured)}: {measured[-1]} (not a rate the task is set up for)")
+    raise RuntimeError(f"Could not measure a refresh rate the task is set up for "
+                       f"({sorted(config.TARGET_DURATIONS)} Hz); measured: {', '.join(measured)}.")
+
+
+def supported(refresh_hz):
+    """True if the refresh rate is close to one of the rates in config.TARGET_DURATIONS."""
+    return any(abs(rate - refresh_hz) <= config.REFRESH_MATCH_HZ for rate in config.TARGET_DURATIONS)
 
 
 def to_frames(seconds, refresh_hz, exact=True):
@@ -62,6 +77,18 @@ def nominal_rate(refresh_hz):
     return nearest
 
 
+def show_frames(win, n_frames, draw):
+    """Show the screen drawn by draw() for n_frames frames. Returns the time of the first flip
+    (when this screen appeared)."""
+    # PsychoPy draws into a hidden buffer; win.flip() shows it at the next screen refresh and
+    # returns the time of that refresh. Everything has to be drawn again for every frame.
+    times = []
+    for _ in range(n_frames):
+        draw()
+        times.append(win.flip())
+    return times[0]
+
+
 def frame_counts(refresh_hz):
     """All durations of a calibration trial in frames."""
     rate = nominal_rate(refresh_hz)
@@ -71,3 +98,12 @@ def frame_counts(refresh_hz):
             "isi": to_frames(config.ISI_DURATIONS[rate], refresh_hz),
             "mask": to_frames(config.MASK_DURATIONS[rate], refresh_hz),
             "iti": [to_frames(s, refresh_hz, exact=False) for s in config.ITI_DURATIONS]}
+
+
+def main_frame_counts(refresh_hz):
+    """All durations of a main-task trial in frames."""
+    frames = frame_counts(refresh_hz)            # target, isi, mask, iti as in the calibration
+    frames.update(fixation=to_frames(config.MAIN_FIXATION_DURATION, refresh_hz),
+                  blank=to_frames(config.BLANK_DURATION, refresh_hz),
+                  delay=to_frames(config.DELAY_DURATION, refresh_hz))
+    return frames

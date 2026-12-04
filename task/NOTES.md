@@ -129,6 +129,15 @@ waiting for the user to run steps 4-5): start dialog and saving in BIDS format.
   derivative, own `dataset_description.json`), shown if `SHOW_PLOTS`; called after the data
   are saved and the window is closed, inside try/except so a plotting error loses nothing.
   Checked with a simulated run (Agg backend); not yet run on screen with PsychoPy.
+- Main task, step 1 (written Dec 4, 2026, waiting for the user to run it): `main_trial.py`
+  `run_main_trial(win, stim, frames, t1, t2, contrast)`: fixation 1 s -> T1 -> ISI -> mask ->
+  blank 1 s -> T2 -> ISI -> mask -> delay 2 s (2022 timing; `MAIN_FIXATION_DURATION`,
+  `BLANK_DURATION`, `DELAY_DURATION`); same mask contrast for both masks; t1/t2 None = omitted
+  (same timing, photodiode still lit); returns flip onsets, `measured_durations()`.
+  `timing.main_frame_counts()`; `timing.show_frames()` (moved from calibration.py, shared).
+  `try_main_trial.py`: four example trials (weak/strong mask, T2 omitted, T1 omitted), prints
+  measured durations. Fake-window check: T1 -> T2 onset 1266.7 ms at 60/120 Hz, 1270.0 ms at
+  100 Hz, correct screen sequence. No questions, triggers or saving yet.
 - `preview.py`: the step-1 preview (all 16 numbered targets, white mask)
 
 Planned next steps for the calibration:
@@ -231,6 +240,44 @@ trials. For T2, help from T1 is the prediction effect itself. Both this and deco
 (train on T2-evoked activity in no-structure trials, test before T2) call for more T2-omitted
 and no-structure trials than in 2022 (~23 T2-omitted per condition).
 
+Design (user, Dec 4, 2026): every participant does two versions, 1 x structured (predictive
+pairs) and 1 x unstructured (control, no predictive pairs). The unstructured version also
+supplies no-structure trials for decoder training and the clean T1 blindsight test. Open:
+order and counterbalancing of the two versions, and whether they are on separate visits.
+
+Localization response (Dec 4, 2026): mouse, as in 2022 (manuscript Methods: drag from the
+center to one of 16 circular placeholders, grey 110 on grey, max 3 s; 2022 code: the answer
+counted when the cursor reached a placeholder). eegpy default: typing shuffled letters.
+User: answer by **click** (not on reaching a placeholder). User idea: cursor starts at a
+random position, so the movement cannot be planned from the target location during the delay
+(otherwise motor preparation would carry location information, a confound for decoding the
+anticipated T2). Open: where the random start may be, whether it resets for the T2 answer,
+time limit (3 s may be short with a click and a random start), placeholder grey on black.
+User (Dec 4, 2026): random start anywhere inside the ring of placeholders, at least 1 deg from
+each placeholder, new random start for the T2 answer. Built (main task step 2, waiting for the
+user to run it): `responses.localize(win, stim, mouse, prompt)` ("1?" / "2?" above the
+fixation, 16 placeholders, our own cursor dot; a click counts for the nearest placeholder
+within `CLICK_RADIUS` 0.75 deg, clicks between placeholders are ignored, a button held from the
+previous answer must be released first; no click within `LOCALIZE_TIME_LIMIT` 3 s -> None);
+rt is measured from the onset of the target the question is about (T1 for "1?", T2 for
+"2?"; omitted: when it would have appeared) (user, Dec 4, 2026); the 3 s limit counts from the
+question;
+`geometry.random_start()`, `geometry.nearest_position()`; placeholder radius 0.25 deg, cursor
+0.12 deg, placeholder grey 70 / cursor 255 on black (my choices; grey setup: 110, cursor 0).
+Checked with a fake mouse and 20000 simulated starts (max radius 3.25 deg, min distance 1.00
+deg, nearest placeholder of the start evenly spread over the 16 positions). Placeholder radius
+0.35 deg (user, Dec 4, 2026: 0.25 too small). Lazy answers (user's question): a participant
+who, when unsure, clicks the placeholder nearest to the cursor start cannot score above chance,
+because the start is independent of the target (simulated, 200000 trials: 6.17% correct vs
+1/16, 18.7% within +-1 vs 3/16). It only dilutes real information on unseen trials. The start
+positions must be saved (not yet: no saving in the main task), so laziness can be measured per participant (answer = placeholder nearest
+the start; chance 1/16). The instructions should ask for a real gut-feeling guess.
+Visibility ratings (main task step 3, Dec 4, 2026, waiting for the user to run it):
+`responses.rate(win, stim, prompt, target_onset)`: "Seen 1?" / "Seen 2?" above the fixation
+cross (manuscript prompts), keys 1-4, no time limit, RESPONSE_PAUSE 0.35 s after the key (as
+eegpy's afterResponse); rt from the onset of the target rated (user). Order after a trial as
+in 2022: "1?", "2?", "Seen 1?", "Seen 2?". Checked with simulated keys.
+
 ## Open decisions (ask the user)
 
 1. EEG lab hardware: monitor size, refresh rate, viewing distance; EEG system and trigger
@@ -243,8 +290,11 @@ and no-structure trials than in 2022 (~23 T2-omitted per condition).
    the measured rate is matched to the nearest key within `REFRESH_MATCH_HZ` = 2 Hz
    (`timing.nominal_rate()`), other rates stop the task. Target: 1 frame at 60 Hz, 2 frames
    (20 ms) at 100 Hz, 2 frames at 120 Hz (user). ISI 20 ms at 100 Hz (user, Dec 4,
-   2026; target onset -> mask onset 40 ms vs 33 ms in 2022); mask 230 ms my choice. ITIs are rounded to the nearest frame without the 1% check
-   (333 ms failed at 100.3 Hz). Checked at 59.94-120.4 Hz.
+   2026; target onset -> mask onset 40 ms vs 33 ms in 2022); mask 230 ms (user, Dec 4, 2026). ITIs are rounded to the nearest frame without the 1% check
+   (333 ms failed at 100.3 Hz). Checked at 59.94-120.4 Hz. On the user's MacBook the first run of
+   `try_main_trial.py` measured 123.3 Hz (dropped frames while the window opened; built-in
+   1512 x 982 screen) and stopped. `measure_refresh()` now measures again, up to
+   `REFRESH_ATTEMPTS` = 5 times, until the rate is within 2 Hz of 60/100/120 Hz.
 8. Lab committee questions that affect the task design (Dec 4, 2026): conscious and
    nonconscious blocks must not share T1-T2 pairs (carry-over of explicit learning); T1
    visibility rated after T2 may be biased by T2, and an objective T1 measure (forced-choice

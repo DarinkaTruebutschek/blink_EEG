@@ -30,18 +30,6 @@ import triggers      # EEG triggers
 
 # ================================================================== one trial
 
-def show_frames(win, n_frames, draw):
-    """Show the screen drawn by draw() for n_frames frames. Returns the time of the first flip
-    (when this screen appeared)."""
-    # PsychoPy draws into a hidden buffer; win.flip() shows it at the next screen refresh and
-    # returns the time of that refresh. Everything has to be drawn again for every frame.
-    times = []
-    for _ in range(n_frames):
-        draw()
-        times.append(win.flip())
-    return times[0]
-
-
 def run_trial(win, stim, frames, position, contrast, port):
     """One calibration trial. position: 1-16, or None for a target-absent trial.
     contrast: mask contrast (0-1). port: trigger port (triggers.py); the target position is sent
@@ -50,8 +38,8 @@ def run_trial(win, stim, frames, position, contrast, port):
     the measured onset times of target, ISI, mask and question (s, from the flips)."""
     stimuli.set_mask_contrast(stim, contrast)
 
-    # The three screens of a trial, as small functions that draw them. show_frames() calls
-    # them once per frame.
+    # The three screens of a trial, as small functions that draw them. timing.show_frames()
+    # calls them once per frame.
     def fixation():
         stimuli.draw_fixation(stim)
 
@@ -66,7 +54,7 @@ def run_trial(win, stim, frames, position, contrast, port):
         stimuli.draw_mask(stim)
 
     # 1. fixation cross alone
-    show_frames(win, frames["fixation"], fixation)
+    timing.show_frames(win, frames["fixation"], fixation)
 
     # 2. target. win.callOnFlip(f) runs f right after the next flip, i.e. exactly when the
     # target's first frame appears: start the reaction time clock and send the trigger then.
@@ -75,15 +63,15 @@ def run_trial(win, stim, frames, position, contrast, port):
     win.callOnFlip(clock.reset)
     if code is not None:
         win.callOnFlip(port.set, code)
-    onsets = {"target": show_frames(win, frames["target"], target)}
+    onsets = {"target": timing.show_frames(win, frames["target"], target)}
 
     # 3. ISI (fixation only); the trigger goes back to 0 with its first frame
     if code is not None:
         win.callOnFlip(port.reset)
-    onsets["isi"] = show_frames(win, frames["isi"], fixation)
+    onsets["isi"] = timing.show_frames(win, frames["isi"], fixation)
 
     # 4. mask
-    onsets["mask"] = show_frames(win, frames["mask"], mask)
+    onsets["mask"] = timing.show_frames(win, frames["mask"], mask)
 
     # 5. rating: "Seen?" above the fixation cross, until a key is pressed
     stimuli.draw_fixation(stim)
@@ -100,7 +88,7 @@ def run_trial(win, stim, frames, position, contrast, port):
 
     # 6. fixation before the next trial, with a random duration (so the next target onset
     # cannot be predicted)
-    show_frames(win, random.choice(frames["iti"]), fixation)
+    timing.show_frames(win, random.choice(frames["iti"]), fixation)
     return int(key), rt, onsets
 
 

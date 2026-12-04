@@ -61,10 +61,15 @@ COLOUR_SETUPS = {
     # mask (2022 nonconscious blocks at contrast 1 on 84% of trials; pilot sub-999, Dec 3, 2026:
     # seen on 11 of 22 trials at contrast >= 0.85). Now 40 (pilot value; try ~25 if still too
     # easy to see).
-    "black": {"background": 1, "fixation": 255, "target": 40, "mask_end": 255, "text": 250},
+    # placeholder 70 and cursor on black: my choice (2022 black runs: placeholders 10, hardly
+    # visible), to be checked on screen
+    "black": {"background": 1, "fixation": 255, "target": 40, "mask_end": 255, "text": 250,
+              "placeholder": 70, "cursor": 255},
     # Manuscript / 2022 B004-B032 background, fixation and target; the mask runs to black
     # (in 2022 the mask was 255 x contrast, so it was invisible at contrast 0.5).
-    "grey": {"background": 128, "fixation": 0, "target": 77, "mask_end": 0, "text": 250},
+    # placeholders 110 (manuscript); cursor black (my choice)
+    "grey": {"background": 128, "fixation": 0, "target": 77, "mask_end": 0, "text": 250,
+             "placeholder": 110, "cursor": 0},
 }
 
 _colours = COLOUR_SETUPS[COLOUR_SETUP]
@@ -73,6 +78,8 @@ FIX_GREY = _colours["fixation"]
 TARGET_GREY = _colours["target"]
 MASK_END_GREY = _colours["mask_end"]
 TEXT_GREY = _colours["text"]
+PLACEHOLDER_GREY = _colours["placeholder"]
+CURSOR_GREY = _colours["cursor"]
 
 # ------------------------------------------------------------------ timing (seconds)
 # Converted to whole frames at the refresh rate measured at the start (see timing.py).
@@ -86,6 +93,7 @@ FIXATION_DURATION = 0.5         # calibration: fixation before the target (2022:
 # REFRESH_MATCH_HZ), and the task stops on a screen with any other rate.
 # 2022: 120 Hz, target 16.7 ms, ISI 16.7 ms, mask 233 ms. EEG2 lab: 100 Hz.
 REFRESH_MATCH_HZ = 2            # e.g. a measured 119.97 or 120.4 Hz counts as 120 Hz
+REFRESH_ATTEMPTS = 5            # measure up to 5 times if the rate is not close to one of them
 TARGET_DURATIONS = {60: 1 / 60,      # 1 frame (user, Dec 4, 2026)
                     100: 0.020,      # 2 frames (user, Dec 4, 2026)
                     120: 2 / 120}    # 2 frames (user, Dec 4, 2026; as in 2022)
@@ -93,12 +101,20 @@ ISI_DURATIONS = {60: 1 / 60,         # target offset -> mask onset: 1 frame
                  100: 0.020,         # 2 frames, same as the target (user, Dec 4, 2026)
                  120: 2 / 120}       # 2 frames (2022)
 MASK_DURATIONS = {60: 0.233,         # 14 frames = 233.3 ms
-                  100: 0.230,        # 23 frames, nearest to 233 ms (my choice, not yet confirmed)
+                  100: 0.230,        # 23 frames, nearest to 233 ms (user, Dec 4, 2026)
                   120: 0.233}        # 28 frames = 233.3 ms (2022)
 RESPONSE_PAUSE = 0.35           # the question stays on screen after the key press (2022: 0.35 s)
 ITI_DURATIONS = (0.333, 0.417, 0.5, 0.583, 0.667)  # fixation before the next trial, one at random;
                                                     # rounded to the nearest frame (no 1% check)
                                                     # (2022: 333-666 ms in steps of 83.3 ms)
+
+# Main task: fixation -> T1 -> ISI -> mask -> blank -> T2 -> ISI -> mask -> delay -> questions.
+# Target, ISI and mask as above (per refresh rate); T2 gets the same mask as T1. All values
+# are multiples of 10 ms, so they also work at 100 Hz.
+MAIN_FIXATION_DURATION = 1.0    # fixation before T1 (2022: 1 s); baseline before T1
+BLANK_DURATION = 1.0            # mask 1 offset -> T2 onset (2022: 1 s); T1 onset -> T2 onset is
+                                # then 1.267 s at 60 and 120 Hz, 1.270 s at 100 Hz
+DELAY_DURATION = 2.0            # mask 2 offset -> questions (2022: 2 s)
 
 # ------------------------------------------------------------------ calibration
 CAL_TRIALS_PER_POSITION = 5     # target-present trials per position (2022: 5 -> 80 trials)
@@ -121,6 +137,21 @@ SHOW_PLOTS = True
 RATING_KEYS = ["1", "2", "3", "4"]   # "Seen?" rating: 1 = not seen, 2-4 = seen (2022)
 QUIT_KEY = "escape"
 CONTINUE_KEY = "space"               # next instruction screen
+
+# Localization (main task): after the trial, "1?" and then "2?" appear above the fixation
+# cross, with 16 circular placeholders at the target positions. The participant moves a cursor
+# (a dot, controlled with the mouse) onto the placeholder where the target was and clicks
+# (user, Dec 4, 2026; 2022: the answer counted as soon as the cursor reached a placeholder).
+# The cursor starts at a new random point for each answer, so the movement cannot be planned
+# during the delay (user, Dec 4, 2026).
+PLACEHOLDER_RADIUS = 0.35       # deg; size not reported for 2022 (0.25 looked too small, user, Dec 4, 2026)
+CURSOR_RADIUS = 0.12            # deg (my choice)
+CLICK_RADIUS = 0.75             # a click counts for a placeholder within this distance of its
+                                # center (deg); half the distance between neighboring
+                                # positions (1.55 deg), as the 2022 answer areas
+START_MIN_DISTANCE = 1.0        # random start: inside the ring of placeholders, at least this
+                                # far from each placeholder center (deg) (user, Dec 4, 2026)
+LOCALIZE_TIME_LIMIT = 3.0       # s per answer (2022: 3 s); no answer in time -> n/a
 
 # ------------------------------------------------------------------ instructions (texts: texts.py)
 INSTRUCTION_HEIGHT = 0.5             # letter height (2022: 20 px = 0.4 deg)
