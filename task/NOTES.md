@@ -1,0 +1,259 @@
+# BlinkEEG task: working notes
+
+Handoff notes for continuing the rewrite of the task (written December 3, 2026).
+Read this before changing anything in `task/`.
+
+## How we work
+
+- Build the code **step by step, like a person writing it**: one small, runnable step at a
+  time. The user runs each step and looks at it before we go on. Never write a whole
+  component at once.
+- Keep it **modular from the start**: separate files (config, geometry, stimuli, ...), but each
+  file only contains what the current step needs.
+- American English. Scientific claims must be based on evidence (data, code, manuscript).
+- Participant data never go into this repository.
+
+## Repository layout (`blink_EEG`, clone of github.com/lydiastridia/blink_EEG)
+
+| Folder | What it is |
+|---|---|
+| `Calibration/`, `LearningPhase/`, `TestPhase/` | Lydia's MATLAB rewrite (reference only) |
+| `eegpy/` | Lydia's PsychoPy version (reference only; see "Known issues in eegpy") |
+| `experiment/` | Earlier draft (Dec 2): PsychoPy-free modules with pytest tests, including a replay of the 2022 data. Useful to borrow from (trial lists, staircase, mask rule); may be deleted later |
+| `task/` | **The current build.** |
+
+Nothing in `experiment/` or `task/` is committed yet.
+
+## Current state of `task/`
+
+Step 1 (done): draw the display. Step 2 (done, ran on the user's Mac, Dec 3, 2026): one
+calibration trial with real timing. Step 3 (done): trial list and trial loop. Step 4 (written
+Dec 3, 2026): the double staircase (user chose it over QUEST). Step 5 (written Dec 3, 2026,
+waiting for the user to run steps 4-5): start dialog and saving in BIDS format.
+- `config.py`: screen, monitor (cm), stimulus sizes (degrees), colours (`COLOUR_SETUP`
+  "black" or "grey", each a set of grey levels 0-255), durations
+  (seconds), calibration trial numbers, keys
+- `trials.py`: `calibration_trials()`: 16 positions x 5 + 20 absent, shuffled (as in 2022's
+  `nonconSeq_prepTrials_cal.m`); a trial is a dict, `position` None = absent (no PsychoPy)
+- `geometry.py`: `position_xy(p)`, `mask_rects(p)` (no PsychoPy)
+- `stimuli.py`: `open_window()` (units "deg"), `make_fixation/target/mask/question()`,
+  `make_stimuli()`, `mask_grey()`, `set_mask_contrast()`, `draw_fixation/target/mask()`
+- `timing.py`: `measure_refresh(win)`, `to_frames()`, `frame_counts()` (no PsychoPy import).
+  Durations are fixed in seconds; frames follow from the measured rate, so the task runs at
+  60 and 120 Hz alike (user's decision, Dec 3, 2026: no fixed expected rate). It stops only if
+  a duration cannot be shown at the measured rate within `TIMING_TOLERANCE` (1% of the
+  duration; an absolute 2 ms failed on the user's Mac, measured 120.4 Hz, for the 667 ms ITI). The measured
+  rate and the frame counts are stored in the `_beh.json` sidecar (RefreshRate, FrameCounts).
+  Frame check (user, Dec 3, 2026): `measured_durations(onsets)` gives target, ISI and mask
+  durations from the flip times (target flip -> ISI flip -> mask flip -> question flip);
+  `frame_drop()` is True if any of them lasted more than half a frame longer than planned.
+  Saved per trial (`target_duration`, `isi_duration`, `mask_duration`, `frame_drop`); flagged
+  trials still update the staircase (exclude them in the analysis if needed). A frame skipped
+  at target onset only delays the onset (trigger and RT clock move with it, durations
+  unchanged) and is not flagged. Checked with a fake 120 Hz window: no skip 16.7/16.7/233.3 ms;
+  a skip in target, ISI or mask gives 25.0/25.0/241.7 ms and is flagged.
+- `staircase.py`: `Staircase(start)` with `next_contrast`, `update(seen)`, `threshold()`,
+  `enough_reversals()` (no PsychoPy). Settings `CAL_*` in `config.py`. Replaying the 2022
+  ratings (all 40 `*_Cal_Final.mat`) reproduces every 2022 contrast (80/80 staircases); the
+  only differences are 9 extra reversals, all at trials where 2022 stored ~1e-17 instead of 0
+  (now rounded). Simulated observers (50% point 0.2/0.5/0.8, 100 trials): unbiased, SD
+  0.02-0.04, both staircases always >= 4 reversals. Test scripts are in the session scratchpad
+  only (they read participant data).
+- Data are saved as a **BIDS dataset** (user, Dec 3, 2026) in `config.DATA_DIR` =
+  `~/BlinkEEG_data` (outside the repo). `bids.py` (no PsychoPy): dataset_description.json,
+  README, participants.tsv/.json (participant_id, age, sex, handedness; a returning participant
+  keeps the first entry, a differing entry is reported), `sub-<NNN>/ses-<label>/beh/
+  sub-<NNN>_ses-<label>_task-calibration_run-<n>_beh.tsv` + `_beh.json`, and
+  `sub-<NNN>_ses-<label>_scans.tsv` (filename, acq_time). Participant codes: plain numbers
+  with `PARTICIPANT_DIGITS` = 3 digits (user's choice). Sessions: participants come for
+  **several visits** (user, Dec 3, 2026): `USE_SESSIONS` = True, session = visit, a number
+  with `SESSION_DIGITS` = 2 digits (01, 02, ...), no default in the dialog (must be typed);
+  a console note lists the participant's existing sessions when a new one starts. Every new run of a task gets the next
+  run number, nothing is overwritten. TSV: tab-separated, n/a for missing, booleans 1/0.
+  Calibration columns: trial, target_position, staircase, mask_contrast, rating, seen,
+  response_time; the sidecar describes them (BIDS) and adds our own keys: Experimenter,
+  Complete, TrialsDone, RefreshRate, FrameCounts, MaskEndGrey, Settings (all of config.py),
+  Staircases, Threshold. Both files rewritten after every trial. Tested with simulated runs
+  (invalid entries, repeated runs, stopped run, without sessions); not yet checked with the
+  official bids-validator.
+- `dialog.py`: `ask_info(task)`: participant, session, age, sex, handedness, experimenter
+  initials (user's choice of fields); `gui.DlgFromDict` (stable across PsychoPy versions),
+  a warning box lists invalid entries and the dialog is shown again with the entries kept.
+- `texts.py`: `CALIBRATION_INSTRUCTIONS`, 5 screens agreed with the user (Dec 3, 2026): what
+  you will see; keep your eyes on the cross (also while answering, do not search); NOT seeing
+  is intended and normal, not an eye test; the rating scale (2022 wording, "target" ->
+  "square") with "no impression at all -> 1, anything seen -> 2, 3 or 4 by clarity"; no right or
+  wrong answers, no need to hurry (the 2022 "as fast and accurately as possible" was dropped).
+  No blinking instruction yet (only relevant if EEG is recorded during the calibration).
+- `screens.py`: `show_pages(win, pages)` (SPACE = next, Escape quits), `countdown(win)` (instruction lines centered, user Dec 4, 2026)
+  (3, 2, 1, 1 s each, as in 2022). Settings `INSTRUCTION_*`, `COUNTDOWN*`, `CONTINUE_KEY`.
+  The calibration shows them after the refresh measurement; the run's BIDS files are created
+  only after the countdown. The sidecar stores the text under the BIDS key `Instructions`.
+- `triggers.py`: EEG triggers (user, Dec 3, 2026: a trigger at each target onset, code =
+  target position). `TRIGGER_PORT` "none" (default, no hardware), "parallel"
+  (`psychopy.parallel`, `PARALLEL_ADDRESS`) or "serial" (pyserial, `SERIAL_PORT`,
+  `SERIAL_BAUDRATE`, e.g. a Brain Products TriggerBox). Calibration: code = position 1-16 at the
+  flip that shows the target's first frame (`win.callOnFlip`), reset to 0 at the first ISI
+  frame (pulse = target duration); target-absent trials send `TRIGGER_ABSENT` = 20 at the same
+  moment (my addition, None switches it off). Saved per trial in the `trigger` column. Checked
+  with a fake window: set on the first target flip, reset 2 frames later at 120 Hz. Not yet
+  tested with real hardware or a photodiode. The main task will need its own code ranges
+  (e.g. T1 vs T2), to be decided.
+- Photodiode square (user's request Dec 3, 2026): `PHOTODIODE` (on/off, default off),
+  `PHOTODIODE_CORNER`, `PHOTODIODE_SIZE_CM` (2 cm), `PHOTODIODE_GREY` (255) in `config.py`;
+  `stimuli.make_photodiode()` / `draw_photodiode()`. Drawn in "height" units, flush with the
+  corner whatever the screen size; the cm size assumes `WINDOW_SIZE` has the monitor's aspect
+  ratio and `MONITOR_WIDTH_CM` is right. Lit on exactly the target frames (same flips as the
+  trigger), in every trial including target-absent ones (my choice: otherwise the flash would
+  tell the participant whether a target was shown). Checked with a fake window: lit on the two
+  target frames at 120 Hz, present and absent; correct corner and size for 16:9, retina and
+  16:10 windows. Also shown in `preview.py`. Open: the flash is a timing cue the 2022 task did
+  not have (no photodiode anywhere in the old code), so it should be covered by the sensor, or used only for
+  timing checks rather than with participants.
+- `saving.py` (no PsychoPy): `settings()`, `write_atomic()`, `save_json()`, `now()`.
+- `calibration.py`: `run_trial(win, stim, frames, position, contrast, port)` (returns rating,
+  rt and the flip onsets), `run_calibration()`
+  (each trial takes the contrast of a random staircase; only present trials update it;
+  fills in number, staircase, contrast, rating, rt per trial; rt is measured from target onset, user's decision Dec 3, 2026; 2022 measured it
+  from the onset of the "Seen?" question; the fixation cross stays on during the rating with
+  "Seen?" 1 deg above it, user's decision Dec 3, 2026; 2022 showed "Seen?" alone at the
+  centre), `print_summary()` (seen counts, present vs absent, trials with a skipped frame), `calibration_threshold()`
+  (prints each staircase, warns below 4 reversals, returns the mean), `main()` behind
+  `if __name__ == "__main__"`
+- `plots.py` (matplotlib; user's request Dec 3, 2026): quick-look figure after the run, three
+  panels: (1) both staircases, mask contrast per trial (x = trial number of the run), filled =
+  seen, open = not seen, ringed = the last 4 reversals, dashed = each staircase's threshold and
+  the mean; (2) histogram of the measured target durations with the planned duration and the
+  number of trials with a skipped frame; (3) ratings in the target-absent trials and how many
+  were rated as seen. Saved as `derivatives/quicklook/sub-*/ses-*/<run>_quicklook.png` (a BIDS
+  derivative, own `dataset_description.json`), shown if `SHOW_PLOTS`; called after the data
+  are saved and the window is closed, inside try/except so a plotting error loses nothing.
+  Checked with a simulated run (Agg backend); not yet run on screen with PsychoPy.
+- `preview.py`: the step-1 preview (all 16 numbered targets, white mask)
+
+Planned next steps for the calibration:
+6. Example trial and practice (instructions done).
+Then the main sequence-learning task, reusing the same modules.
+
+## Conventions
+
+- **Position numbering (same as the 2022 task, decided Dec 3, 2026):** 1-16 counterclockwise
+  from 6 o'clock; position 1 is 11.25 deg right of straight down (verified from screen
+  coordinates stored in the 2022 data). 1-8 right hemifield, 9-16 left. Quadrants: 1-4 lower
+  right, 5-8 upper right, 9-12 upper left, 13-16 lower left.
+- **Lydia's eegpy numbers differently:** 1-16 clockwise from 12 o'clock. Conversion between
+  the two: `p -> 9 - p` for p = 1-8, `p -> 25 - p` for p = 9-16 (its own inverse).
+  `experiment/` also uses the eegpy numbering.
+- Coordinates: x right, y up, (0, 0) = fixation (PsychoPy `units="pix"`).
+- Mask contrast c in [0, 1]; mask grey = background + c x (MASK_END_GREY - background):
+  c = 0 is invisible, c = 1 the strongest mask (`stimuli.mask_grey()`). Black set-up: 1 -> 255
+  (practically 255 x c, as in 2022 and Lydia's code); grey set-up: 128 -> 0. The 2022 code used
+  255 x c on every background (invisible at c = 0.5 on grey), so 2022 grey-background
+  contrasts are not on the same scale.
+
+## The 2022 task as actually run (reconstructed from the raw data)
+
+Sources (on the user's Mac):
+- Original MATLAB code: `~/Library/CloudStorage/OneDrive-MaastrichtUniversity/Research/nonconSeq_EEG/Code/`
+  (this copy is in a debugging state and does NOT match what was run; trust the data)
+- Raw data: `.../nonconSeq_EEG/RawData_Behavior/` (A001-A008 younger, B001-B032 older;
+  `B010 - INVALID` duplicates B010). Reading the MATLAB tables needs Python >= 3.11 with
+  `scipy` and `mat-io`.
+- Manuscript: `.../nonconSeq_EEG/Manuscript_CurrBio_v2-2.pdf`
+
+Display: 1920 x 1080, 120 Hz (A003, A007, A008: 60 Hz). Manuscript (Methods): BenQ 24-inch
+monitor (written "XL24020Z", probably the XL2420Z), viewing distance ~80 cm with a chin rest.
+A 24-inch 16:9 screen is about 53.1 cm wide (0.277 mm per pixel), so at 80 cm: radius 200 px
+= 3.96 deg, target 16 px = 0.32 deg. Decided Dec 3, 2026: use 80 cm (the manuscript) as the
+2022 viewing distance; `task/` defines sizes in degrees from these values. Older sample: background 128, black
+fixation, target grey 83 (B001-B003) or 77 (B004-B032), placeholders 110. A001-A006: background
+1, white fixation, target 89, placeholders 10. A007-A008: background 128, target 102.
+Sizes: radius 200 px, target 16 px, mask rectangles 16 x 12 px with a 9 px gap, fixation lines
+20 x 6 px.
+
+Calibration trial (flip timestamps in all 40 `*_Cal_Final.mat` files, checked Dec 3, 2026):
+fixation 0.5 s -> target **16.7 ms** (2 frames at 120 Hz, 1 at 60 Hz; not 1 frame) -> ISI 16.7 ms
+(fixation only) -> mask 233 ms (median 233.4 or 241.7 ms depending on participant, i.e.
+sometimes one frame late) -> "Seen?" alone (text grey 250, size 35, no fixation), untimed, any
+key -> screen stays 0.35 s -> fixation for an ITI of 333-666 ms -> next trial's 0.5 s fixation.
+The target was drawn with `DrawDots` (square dot); target and mask screens include the fixation.
+
+Calibration: 100 trials (80 present, 20 absent), fixation 0.5 s. Two staircases starting at
+0.95 / 0.05, chosen at random per present trial; unseen -> contrast - step, seen -> + step;
+step 0.2, then 0.05 once the staircase has had **2** reversals (manuscript says 3); a trial at
+contrast 0 or 1 also counts as a reversal (but floating point sometimes left 1.4e-17 instead of
+0, so the rule did not fire on 56 trials). Threshold = mean contrast at the last 4 reversals per
+staircase, averaged over both. Absent trials use the current contrast of a random staircase.
+
+Main task trial: fixation 1 s -> T1 -> ISI -> mask 233 ms -> blank 1 s -> T2 -> ISI -> mask ->
+delay 2 s -> localize T1, T2 (mouse hover onto placeholders, max 3 s) -> visibility T1, T2
+(keys 1-4, untimed) -> ITI 333-666 ms. In practice at 120 Hz the mask lasted 241.7 ms and
+fixation/blank ~1008 ms (one frame late).
+Structure: miniblocks of 26 trials (4 duplets + 1 catch kind, every transition once);
+6 miniblocks per block, 2-3 blocks (468 trials max). Conditions alternate within a block, but
+the starting condition was re-drawn for every block. Catch trials: T1-absent or T2-absent at
+random (~50/50).
+Mask rule: start conscious = threshold x 0.5, nonconscious = x 1.5; after 2 mismatched ratings
+of shown targets (rating 1 in conscious, >1 in nonconscious) x 0.95 / x 1.05; count restarts
+after each change and each miniblock; floor 0.03, ceiling 1; contrast carries over between
+miniblocks and sessions. Contrasts drifted a lot (nonconscious median 3x threshold at the end,
+24% of trials at ceiling; conscious 0.37x, 21% at floor).
+Duplets (identical for all participants, never swapped; our numbering = 2022 numbering):
+- conscious: (1,10) (8,14) (9,5) (16,2) -> 157.5, 135, 90, 45 deg
+  (eegpy numbering: (8,15) (1,11) (16,4) (9,7))
+- nonconscious: (3,11) (7,6) (12,15) (13,4) -> 180, 22.5, 67.5, 157.5 deg
+  (eegpy numbering: (6,14) (2,3) (13,10) (12,5))
+After the main task: an unreported detection task (112 trials) first, then completion and
+recognition (128 trials each, order varied), then a reproduction questionnaire.
+
+## Known issues in eegpy (Lydia's version)
+
+- Durations are hard-coded 60 Hz frame counts (halve on a 120 Hz monitor); no refresh check,
+  no frame-interval logging.
+- Sizes scaled to a 900-px MacBook screen height.
+- Only duplets 1 and 2 can start a miniblock (first-kind selection bug).
+- Deviant T2 positions only near the vertical midline and not balanced.
+- Check functions' results are ignored; the same miniblock loop is copied in four run scripts.
+- No EEG triggers / EyeLink; only T2-absent catch trials; 104 learning trials.
+
+## Open decisions (ask the user)
+
+1. EEG lab hardware: monitor size, refresh rate, viewing distance; EEG system and trigger
+   route; EyeLink yes/no. (2022 setup settled: 53.1 cm wide, 80 cm; `config.py` uses it
+   until the EEG lab's monitor is known.)
+2. Background grey 128 (older sample) or black. **For now black** (user, Dec 3, 2026:
+   black background like A001-A006 and Lydia's code, easy to switch: `COLOUR_SETUP` in
+   `config.py`). Open: target grey on black (89 was often seen even with a white mask:
+   A001-A006 nonconscious blocks at c = 1 on 84% of trials, T1 seen 39%; pilot a dimmer
+   target). Pilot sub-999 (user's Mac, 120 Hz, target 89, run 3, Dec 3, 2026): seen
+   6/8 at c 0-0.3, 14/24 at 0.5-0.7, 11/22 at >= 0.85 (flat), staircases ended at 0.89 (a)
+   and 0.55 (b, still rising), 0/20 absent seen, no skipped frames. -> Target set to **40**
+   (user, Dec 3, 2026). Pilot sub-999 run 4 (target 40, user: "worked much better"): both
+   staircases threshold 0.225 (met by ~trial 45), seen 30/54 at c < 0.3, 5/15 at 0.3-0.5,
+   2/11 at >= 0.5; unmasked (c = 0) 2/3 seen, rated 4; 2/20 absent rated 2; no skipped
+   frames. Keep 40 for now.
+   The final value must be checked on the EEG lab monitor. Earlier notes: On grey, mask contrast 0.5 = background (mask
+   invisible), so the contrast scale is not monotonic. 2022 calibration on grey (34
+   participants, `maskC` in `*_Cal_Final.mat`, checked Dec 3, 2026): both staircases (start
+   0.95 and 0.05) ended at 0-0.25 in nearly everyone, i.e. a dark mask (grey 0-64); median
+   threshold 0.11 on grey vs 0.53 on black (A001-A006). 2022 code: mask grey = 255 x c on any
+   background (`nonconSeq_runCal.m` l. 151, `nonconSeq_runSeq.m` l. 155/219), designed for the
+   code's default black background (bgColor = 1).
+   Main task on grey (`trialSeq.maskContrast`, all 34 participants, checked Dec 3, 2026, with
+   mat-io; figure kept outside the repo): conscious blocks ran at c ~0.03-0.06 (nearly black
+   mask; 25% of trials at the 0.03 floor) and T1 was rated seen on 88%; nonconscious blocks ran
+   at median c 0.26 (grey ~67, close to the target grey 77-83), drifting upward (12% at the
+   ceiling), 79% of their trials below 0.5, T1 seen on 15%. Seen rate was lowest around
+   c 0.2-0.3 and rose toward black (c < 0.1) and toward white; at c ~0.5 (mask invisible)
+   nonconscious trials were still mostly unseen. So in the range actually used, higher c DID
+   mean a stronger mask; an earlier hypothesis here (rule reversed below 0.5) was wrong.
+   Caveat: c was set from the ratings (adaptive rule), so seen-vs-c is not a clean
+   psychometric curve.
+3. Duplets: the published set (replication) or Lydia's matched sets; swap sets across
+   participants (four counterbalancing groups).
+4. Catch trials: T1- and T2-absent (2022) or T2 omissions only.
+5. Mask contrast: adaptive (2022 rule, drifts) or fixed per condition.
+6. Number of learning miniblocks; test phase (deviants, omissions) and control session design.
+7. Whether to keep the 2022 calibration details (2 reversals, bound rule) or the manuscript's.
+   For now the 2022 code as run (`CAL_STEP_CHANGE_REVERSALS = 2`, `CAL_BOUND_IS_REVERSAL =
+   True`), both switchable in `config.py`; not yet confirmed by the user.
