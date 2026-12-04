@@ -216,11 +216,42 @@ recognition (128 trials each, order varied), then a reproduction questionnaire.
 - Check functions' results are ignored; the same miniblock loop is copied in four run scripts.
 - No EEG triggers / EyeLink; only T2-absent catch trials; 104 learning trials.
 
+## Aims of the main task (user, Dec 4, 2026)
+
+EEG effects of interest, all three: (1) omission responses when the predicted T2 is absent,
+(2) deviant vs expected T2 (vMMN, P3b), (3) anticipation before T2 (decoding of the predicted
+T2 location; CNV, alpha/beta). The time from T1 to T2 must therefore stay fixed, with triggers
+at T1, T2, the masks, and the expected T2 time in omission trials.
+Visibility: the user is interested in blindsight, i.e. localization above chance on trials
+rated "not seen" (not in full invisibility, d' near chance, as the lab committee suggested).
+Confound to keep in mind: once the pairs are learned, T2 tells where T1 was, so T1 localization
+on predictive trials partly measures learning. The clean blindsight test for T1 uses trials
+where T2 carries no information about T1: T2-omitted trials and no-structure (random pair)
+trials. For T2, help from T1 is the prediction effect itself. Both this and decoder training
+(train on T2-evoked activity in no-structure trials, test before T2) call for more T2-omitted
+and no-structure trials than in 2022 (~23 T2-omitted per condition).
+
 ## Open decisions (ask the user)
 
 1. EEG lab hardware: monitor size, refresh rate, viewing distance; EEG system and trigger
    route; EyeLink yes/no. (2022 setup settled: 53.1 cm wide, 80 cm; `config.py` uses it
-   until the EEG lab's monitor is known.)
+   until the EEG lab's monitor is known.) Lab committee (Dec 4, 2026): the EEG2 monitor runs at **100 Hz**. Checked:
+   at 100 Hz the current calibration stops (target and ISI 16.7 ms -> nearest 20 ms; mask
+   233 ms -> nearest 230 ms); fixation 0.5 s and the ITIs work. Durations must be chosen for
+   100 Hz (multiples of 10 ms). Done (Dec 4, 2026): target, ISI and mask are set per refresh
+   rate in `config.py` (`TARGET_DURATIONS`, `ISI_DURATIONS`, `MASK_DURATIONS`, keys 60/100/120);
+   the measured rate is matched to the nearest key within `REFRESH_MATCH_HZ` = 2 Hz
+   (`timing.nominal_rate()`), other rates stop the task. Target: 1 frame at 60 Hz, 2 frames
+   (20 ms) at 100 Hz, 2 frames at 120 Hz (user). ISI 20 ms at 100 Hz (user, Dec 4,
+   2026; target onset -> mask onset 40 ms vs 33 ms in 2022); mask 230 ms my choice. ITIs are rounded to the nearest frame without the 1% check
+   (333 ms failed at 100.3 Hz). Checked at 59.94-120.4 Hz.
+8. Lab committee questions that affect the task design (Dec 4, 2026): conscious and
+   nonconscious blocks must not share T1-T2 pairs (carry-over of explicit learning); T1
+   visibility rated after T2 may be biased by T2, and an objective T1 measure (forced-choice
+   localization, d') is advised; a pre-T2 decoder may read out T1 rather than anticipated T2
+   (suggested: train on T2-evoked activity in no-structure trials, test before T2); baseline
+   before T1 vs before T2 for vMMN/P3b (CNV expected before T2); task length, fatigue and
+   threshold drift within a 4-hour session.
 2. Background grey 128 (older sample) or black. **For now black** (user, Dec 3, 2026:
    black background like A001-A006 and Lydia's code, easy to switch: `COLOUR_SETUP` in
    `config.py`). Open: target grey on black (89 was often seen even with a white mask:

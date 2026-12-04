@@ -1,10 +1,11 @@
 """Screen refresh rate and durations in frames.
 
 Everything on screen lasts a whole number of frames. The durations in config.py are in
-seconds; they are turned into frames with the refresh rate measured at the start, so a
-stimulus lasts the same time on a 60 Hz and a 120 Hz screen (e.g. 16.7 ms = 1 or 2 frames).
-If a duration cannot be shown at the measured rate (e.g. 16.7 ms at 100 Hz), the task stops
-instead of silently changing the timing.
+seconds; they are turned into frames with the refresh rate measured at the start.
+Most durations are the same at every refresh rate. Target, ISI and mask are set per refresh
+rate in config.py (e.g. the target is 16.7 ms at 60 and 120 Hz but 20 ms at 100 Hz), and the
+task only runs at the rates listed there. If a duration cannot be shown at the measured rate,
+the task stops instead of silently changing the timing.
 """
 import config
 
@@ -20,13 +21,14 @@ def measure_refresh(win):
     return rate
 
 
-def to_frames(seconds, refresh_hz):
-    """Number of frames for a duration in seconds."""
+def to_frames(seconds, refresh_hz, exact=True):
+    """Number of frames for a duration in seconds. exact=False: just the nearest whole number
+    of frames, without the tolerance check (for the random ITIs, where a few ms do not matter)."""
     # e.g. 0.0167 s at 120 Hz -> 2 frames; at 60 Hz -> 1 frame
     n = round(seconds * refresh_hz)
     # stop if that whole number of frames is more than TIMING_TOLERANCE (1%) away from the
     # wanted duration, e.g. 16.7 ms at 100 Hz (2 frames = 20 ms)
-    if n < 1 or abs(n / refresh_hz - seconds) > config.TIMING_TOLERANCE * seconds:
+    if n < 1 or (exact and abs(n / refresh_hz - seconds) > config.TIMING_TOLERANCE * seconds):
         raise RuntimeError(f"{seconds * 1000:.1f} ms cannot be shown at {refresh_hz:.1f} Hz "
                            f"(nearest: {n} frames = {n / refresh_hz * 1000:.1f} ms).")
     return n
@@ -50,11 +52,22 @@ def frame_drop(durations, frames, refresh_hz):
     return any(durations[k] > (frames[k] + 0.5) * frame for k in ("target", "isi", "mask"))
 
 
+def nominal_rate(refresh_hz):
+    """The refresh rate in config.TARGET_DURATIONS that the measured rate belongs to, e.g.
+    119.97 Hz -> 120. Stops if the measured rate is not close to any of them."""
+    nearest = min(config.TARGET_DURATIONS, key=lambda rate: abs(rate - refresh_hz))
+    if abs(nearest - refresh_hz) > config.REFRESH_MATCH_HZ:
+        raise RuntimeError(f"Measured refresh rate {refresh_hz:.1f} Hz; the task is set up for "
+                           f"{sorted(config.TARGET_DURATIONS)} Hz (see TARGET_DURATIONS in config.py).")
+    return nearest
+
+
 def frame_counts(refresh_hz):
     """All durations of a calibration trial in frames."""
+    rate = nominal_rate(refresh_hz)
     # "iti" is a list: one frame count per possible ITI duration (one is picked per trial)
     return {"fixation": to_frames(config.FIXATION_DURATION, refresh_hz),
-            "target": to_frames(config.TARGET_DURATION, refresh_hz),
-            "isi": to_frames(config.ISI_DURATION, refresh_hz),
-            "mask": to_frames(config.MASK_DURATION, refresh_hz),
-            "iti": [to_frames(s, refresh_hz) for s in config.ITI_DURATIONS]}
+            "target": to_frames(config.TARGET_DURATIONS[rate], refresh_hz),
+            "isi": to_frames(config.ISI_DURATIONS[rate], refresh_hz),
+            "mask": to_frames(config.MASK_DURATIONS[rate], refresh_hz),
+            "iti": [to_frames(s, refresh_hz, exact=False) for s in config.ITI_DURATIONS]}

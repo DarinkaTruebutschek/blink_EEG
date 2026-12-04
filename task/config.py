@@ -2,7 +2,7 @@
 
 Sizes are in degrees of visual angle. They reproduce the 2022 pixel sizes on the 2022 setup
 (24-inch 1920 x 1080 monitor, 53.1 cm wide, viewing distance 80 cm).
-Colours are grey levels 0-255; see the colour section to switch between a black and a grey
+Colors are grey levels 0-255; see the color section to switch between a black and a grey
 background.
 """
 
@@ -34,13 +34,13 @@ TARGET_SIZE = 0.32              # side of the target square (2022: 16 px)
 
 MASK_LONG = 0.32                # side of a mask rectangle that faces the target (2022: 16 px)
 MASK_SHORT = 0.24               # depth of a mask rectangle (2022: 12 px)
-MASK_GAP = 0.18                 # target centre -> inner edge of a mask rectangle (2022: 9 px)
+MASK_GAP = 0.18                 # target center -> inner edge of a mask rectangle (2022: 9 px)
 
 FIX_ARM = 0.20                  # half-length of a fixation line (2022: 10 px)
 FIX_WIDTH = 0.12                # thickness of a fixation line (2022: 6 px)
 
 TEXT_HEIGHT = 0.7               # 2022: font size 35 px
-QUESTION_Y = 1.0                # centre of "Seen?" above fixation (2022: at fixation, no cross)
+QUESTION_Y = 1.0                # center of "Seen?" above fixation (2022: at fixation, no cross)
 
 # Photodiode square: lights up in a screen corner for exactly as long as the target (in every
 # trial, also target-absent ones, so it says nothing about whether a target was shown). A
@@ -50,7 +50,7 @@ PHOTODIODE_CORNER = "bottom_left"   # "bottom_left", "bottom_right", "top_left" 
 PHOTODIODE_SIZE_CM = 2.0        # side of the square on the screen; larger than the sensor
 PHOTODIODE_GREY = 255           # grey level while lit; otherwise the corner shows the background
 
-# ------------------------------------------------------------------ colours (grey levels 0-255)
+# ------------------------------------------------------------------ colors (grey levels 0-255)
 # Choose a set-up with COLOUR_SETUP, or change the values of a set-up. The mask runs from the
 # background (contrast 0: invisible) to MASK_END_GREY (contrast 1: strongest mask), so a higher
 # contrast always means a mask that differs more from the background.
@@ -75,16 +75,29 @@ MASK_END_GREY = _colours["mask_end"]
 TEXT_GREY = _colours["text"]
 
 # ------------------------------------------------------------------ timing (seconds)
-# Converted to whole frames at the refresh rate measured at the start (see timing.py),
-# so they stay the same on a 60 Hz and a 120 Hz screen.
+# Converted to whole frames at the refresh rate measured at the start (see timing.py).
 TIMING_TOLERANCE = 0.01         # shown duration may differ by at most 1% from the one set here
 
 FIXATION_DURATION = 0.5         # calibration: fixation before the target (2022: 0.5 s)
-TARGET_DURATION = 1 / 60        # 2022: 16.7 ms (2 frames at 120 Hz, checked in the data)
-ISI_DURATION = 1 / 60           # target offset -> mask onset (2022: 16.7 ms)
-MASK_DURATION = 0.233           # 2022: 233 ms (28 frames at 120 Hz = 233.3 ms)
+
+# Target, ISI and mask are so short that they cannot be the same at every refresh rate
+# (16.7 ms is 1 frame at 60 Hz and 2 at 120 Hz, but 1.67 frames at 100 Hz). So they are set per
+# refresh rate; the measured rate is matched to the nearest rate listed here (within
+# REFRESH_MATCH_HZ), and the task stops on a screen with any other rate.
+# 2022: 120 Hz, target 16.7 ms, ISI 16.7 ms, mask 233 ms. EEG2 lab: 100 Hz.
+REFRESH_MATCH_HZ = 2            # e.g. a measured 119.97 or 120.4 Hz counts as 120 Hz
+TARGET_DURATIONS = {60: 1 / 60,      # 1 frame (user, Dec 4, 2026)
+                    100: 0.020,      # 2 frames (user, Dec 4, 2026)
+                    120: 2 / 120}    # 2 frames (user, Dec 4, 2026; as in 2022)
+ISI_DURATIONS = {60: 1 / 60,         # target offset -> mask onset: 1 frame
+                 100: 0.020,         # 2 frames, same as the target (user, Dec 4, 2026)
+                 120: 2 / 120}       # 2 frames (2022)
+MASK_DURATIONS = {60: 0.233,         # 14 frames = 233.3 ms
+                  100: 0.230,        # 23 frames, nearest to 233 ms (my choice, not yet confirmed)
+                  120: 0.233}        # 28 frames = 233.3 ms (2022)
 RESPONSE_PAUSE = 0.35           # the question stays on screen after the key press (2022: 0.35 s)
-ITI_DURATIONS = (0.333, 0.417, 0.5, 0.583, 0.667)  # fixation before the next trial, one at random
+ITI_DURATIONS = (0.333, 0.417, 0.5, 0.583, 0.667)  # fixation before the next trial, one at random;
+                                                    # rounded to the nearest frame (no 1% check)
                                                     # (2022: 333-666 ms in steps of 83.3 ms)
 
 # ------------------------------------------------------------------ calibration
