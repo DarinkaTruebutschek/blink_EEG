@@ -116,6 +116,16 @@ BLANK_DURATION = 1.0            # mask 1 offset -> T2 onset (2022: 1 s); T1 onse
                                 # then 1.267 s at 60 and 120 Hz, 1.270 s at 100 Hz
 DELAY_DURATION = 2.0            # mask 2 offset -> questions (2022: 2 s)
 
+# Pairs (T1 -> T2) and the learning phase (see sequences.py)
+PAIR_SETS = "matched"           # "matched" (Lydia's sets A and B) or "published" (the 2022 pairs)
+LEARNING_MINIBLOCKS = 8         # per condition; 17 trials each -> ~30 valid repetitions per pair
+SAME_CONDITION_IN_A_ROW = 2     # miniblocks of one condition before switching (C C N N ...): in
+                                # 2022, conscious visibility needed ~2 trials to settle after a switch
+OMISSION_EARLIEST_TRIAL = 3     # no omission in the first 2 trials of a miniblock (settling in)
+# Mask contrast per condition in the main task. TEMPORARY fixed values for trying out the trial
+# loop (as in try_main_trial.py); open decision: from the calibration threshold, fixed or adaptive
+MAIN_CONTRASTS = {"conscious": 0.05, "nonconscious": 0.9}
+
 # ------------------------------------------------------------------ calibration
 CAL_TRIALS_PER_POSITION = 5     # target-present trials per position (2022: 5 -> 80 trials)
 CAL_ABSENT_TRIALS = 20          # target-absent trials (2022: 20)
@@ -137,6 +147,7 @@ SHOW_PLOTS = True
 RATING_KEYS = ["1", "2", "3", "4"]   # "Seen?" rating: 1 = not seen, 2-4 = seen (2022)
 QUIT_KEY = "escape"
 CONTINUE_KEY = "space"               # next instruction screen
+EXPERIMENTER_KEY = "c"               # experimenter continues after the set-up check (learning task)
 
 # Localization (main task): after the trial, "1?" and then "2?" appear above the fixation
 # cross, with 16 circular placeholders at the target positions. The participant moves a cursor

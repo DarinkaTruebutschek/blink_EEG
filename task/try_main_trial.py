@@ -17,7 +17,7 @@ import stimuli
 import timing
 
 # (description, T1, T2, mask contrast); positions use the 2022 numbering (1-16
-# counterclockwise from 6 o'clock); (1, 4) is a pair of Lydia's set A
+# counterclockwise from 6 o'clock); (1, 4) is a pair of Lydia's set B (converted to this numbering)
 EXAMPLES = [("weak mask: T1 at 1, T2 at 4", 1, 4, 0.05),
             ("strong mask: T1 at 1, T2 at 4", 1, 4, 0.9),
             ("weak mask: T1 at 1, T2 omitted", 1, None, 0.05),

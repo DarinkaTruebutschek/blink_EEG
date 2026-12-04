@@ -215,6 +215,62 @@ Duplets (identical for all participants, never swapped; our numbering = 2022 num
 After the main task: an unreported detection task (112 trials) first, then completion and
 recognition (128 trials each, order varied), then a reproduction questionnaire.
 
+Learning time course in 2022 (checked Dec 4, 2026; 40 participants with raw files, the
+manuscript has 51; script and figure kept outside the repo): pairs were shown a median 47 times
+per participant (range 15-50); T2-absent catch trials: median 21 per participant and condition.
+Trial duration (fixation onset to next): median 10.1 s (IQR 9.5-11.0), of which the answers
+(probe 1 -> ITI) 4.7 s. T2 minus T1 near-correct (+-1) by pair occurrence: conscious ~0.03 at
+1-15, ~0.06-0.08 from 16 on (1-10 vs 21-40: 0.026 vs 0.058, Wilcoxon p = .09); nonconscious
+noisy around 0 to 0.04, no clear curve (p = .20). T2-absent catch answers within +-1 of the
+predicted T2 (chance 0.1875): conscious 0.23 at 1-5, 0.34-0.36 at 16-30, 0.26 at 41-60;
+nonconscious 0.19 at 1-5, then ~0.25-0.28 except 0.19 at 16-20; 1-10 vs 21-40 not
+significant in either. So conscious learning shows after ~15-20 repetitions of a pair.
+Correction after the user's reading (Dec 4, 2026): nonconscious T2 advantage does rise too
+(one dip at 21-30): 1-10 vs >30 repetitions -0.016 vs 0.034 (one-sided Wilcoxon p = .022, n =
+39); per-participant slope +0.009 per 10 repetitions (p = .053); conscious: 0.026 vs 0.068
+(p = .033), slope p = .006. T2-absent catch trials: rising means, but no test significant
+(nonconscious 1-10 vs >30: 0.226 vs 0.275, p = .18), with only ~21 catch trials per person and
+condition. So nonconscious learning builds up over roughly 30+ repetitions of a pair.
+
+Caveat 2 (user, Dec 4, 2026), for the **learning phase** (the test phase is discussed
+separately): keep the miniblock structure with uniform transitions between pairs, so the previous trial does not predict the next one (only T1 -> T2 is learnable). 2022:
+5 kinds (4 pairs + 1 catch kind), every transition once -> 26 trials, so catch trials were
+1/5 of trials (checked: duplet 5 = 20% of trials). With "every transition once", every kind is
+equally frequent, so omissions or deviants as kinds of their own are forced to 1/(n kinds).
+Proposed: balance the transitions over the 4 pairs only (4 x 4 transitions + 1 = 17 trials),
+and make omission/deviant a variant of a pair trial (same T1, T2 valid/deviant/omitted),
+assigned within the pairs, so the proportions can be set freely.
+Manuscript (Methods): the target-absent control condition replaced T1 or T2 of the duplets by a
+blank, "allowing us to objectively quantify participants' sensitivity to the target stimuli as
+well as to evaluate their ability to predict an upcoming target location"; 26-trial miniblocks,
+each of the 5 trial types 5 times, uniform transition probabilities (TP = .04); the
+recognition task's foils were between-trial transitions (T2 of trial N-1 -> T1 of trial N), so
+uniform between-trial transitions also keep those foils unlearned. T1-absent trials give the
+false-alarm rate for T1 detection (d', Table S1, Figure S5 null-sensitivity analysis), which
+the blindsight claim and the committee's request for an objective measure need.
+
+Literature on learning vs test structure (checked Dec 4, 2026, methods read):
+- Richter, Ekman & de Lange 2018, J Neurosci 38:7452 (PMC6596138): day 1 behavioral training
+  with only expected pairs (1792 trials, P(T2|T1) = 1); test (fMRI, 512 trials): expected
+  trailing image 56.25%, each unexpected 6.25%; every trailing image is expected after one
+  leading image and unexpected after others (deviant = T2 of another pair). No omissions.
+- McDermott, de Martino, Schwiedrzik & Auksztulewicz, eLife 103689: no training phase,
+  expected pairs at 75% validity from the first trial, 8 x 216 trials (~90 min EEG); learning
+  tracked over trials (decoding benefit stabilised after a median 11% of trials in the early
+  window). No omissions (catch task: upside-down images, ~5%).
+- Not found yet: a visual study with omissions in a learning phase. In 2022 the T2-absent
+  catch trials during learning gave the decisive evidence for nonconscious learning (Fig. 2C).
+
+Trial counts, learning + test vs mixed design (Dec 4, 2026; ~300 trials per condition and day,
+counting deviants/omissions only after a pair is learned: 20 valid reps conscious, 30
+nonconscious). Mixed from the start: 70/15/15 -> 28 (conscious) / 19 (nonconscious) deviants
+and omissions each per condition; 60/20/20 -> 33 / 20. Learning phase (136 trials per
+condition = 30 valid reps per pair, 2 omissions per 17-trial miniblock) + test (164 per
+condition): 60/20/20 -> 33 each, 50/25/25 -> 41 each, plus 8 T2-omissions per condition from
+learning, for both conditions. The mixed numbers assume learning is not slowed by the
+deviants. 2022 reliability P(T2 follows | T1 shown) = 20 / 22.5 = 0.89 (an earlier chat
+table said 0.81, wrong).
+
 ## Known issues in eegpy (Lydia's version)
 
 - Durations are hard-coded 60 Hz frame counts (halve on a 120 Hz monitor); no refresh check,
@@ -244,6 +300,13 @@ Design (user, Dec 4, 2026): every participant does two versions, 1 x structured 
 pairs) and 1 x unstructured (control, no predictive pairs). The unstructured version also
 supplies no-structure trials for decoder training and the clean T1 blindsight test. Open:
 order and counterbalancing of the two versions, and whether they are on separate visits.
+User (Dec 4, 2026): structured and unstructured versions on **separate days**. Per day 4 h:
+~1 h EEG preparation, ~30 min instructions + calibration + training, ~30 min clean-up at
+the end, so **~2 h for the task including breaks**. Idea (user): a learning phase with very few omissions, then a separate test
+phase with frequent deviants and omissions (as eegpy). Points raised: unlearning during the
+test (keep most test trials valid, or top-up learning blocks); deviant T2 at a location that is
+a valid T2 of another pair, so expected vs unexpected is compared at the same location (eegpy
+does the opposite); trial ~9-10 s with answers (estimate, to be measured).
 
 Localization response (Dec 4, 2026): mouse, as in 2022 (manuscript Methods: drag from the
 center to one of 16 circular placeholders, grey 110 on grey, max 3 s; 2022 code: the answer
@@ -277,6 +340,94 @@ Visibility ratings (main task step 3, Dec 4, 2026, waiting for the user to run i
 cross (manuscript prompts), keys 1-4, no time limit, RESPONSE_PAUSE 0.35 s after the key (as
 eegpy's afterResponse); rt from the onset of the target rated (user). Order after a trial as
 in 2022: "1?", "2?", "Seen 1?", "Seen 2?". Checked with simulated keys.
+Learning-phase trial list (main task step 4, Dec 4, 2026; `sequences.py`, no PsychoPy):
+- Decided with the user: 17-trial miniblocks over the 4 pairs of a condition, every pair ->
+  pair transition once; per miniblock one T1-omitted and one T2-omitted trial from different
+  pairs (omission = pair trial with one target left out), each pair's T1 and T2 omitted once
+  per round of 4 miniblocks; 8 miniblocks per condition (16 in all, 272 trials, ~40-45 min at
+  8-10 s per trial; ~2 full 2022 blocks: 30 repetitions per pair). The 2022 data
+  (40 participants): T2 advantage after ~15-20 repetitions conscious, ~30 nonconscious.
+- Conditions in pairs of miniblocks (C C N N ..., `SAME_CONDITION_IN_A_ROW` = 2), first
+  condition counterbalanced (groups 1-4, also which set is conscious). Why: in 2022 (always
+  alternating) conscious trial 1 after a switch was seen 68% / localized 50% vs 85% / 63% from
+  trial 3 on (trial 2: 81% / 57%); nonconscious showed no such dip. Switch not confounded with
+  the break in 2022's data, so partly a post-break effect is possible. No announcement of the
+  switch (user, Dec 4, 2026; 2022 announced it only to the elderly sample).
+- No omission in trials 1-2 of a miniblock (`OMISSION_EARLIEST_TRIAL` = 3; my choice, from
+  the settling-in above).
+- Lydia's sets converted to the 2022 numbering: her A = [(8,5) (2,12) (15,3) (9,14)], B =
+  [(7,13) (1,4) (16,11) (10,6)] (the conversion maps her A onto her B's numbers and vice
+  versa). `config.PAIR_SETS` "matched" (default) or "published". The example pair (1, 4) in
+  `try_main_trial.py` is from her set B (comment corrected).
+- Checked (scratchpad `test_sequences.py`): 300 seeds x 4 groups x both sets pass
+  `check_learning_trials()`; 120 pair trials + 8 T1- + 8 T2-omitted per condition; mean 30.0
+  valid repetitions per pair; omissions spread evenly over trials 3-17; every pair starts
+  miniblocks equally often; same seed -> same list.
+- First trial of a miniblock: a random pair; the rest is a random walk over the unused
+  transitions (restarted if stuck). Such an order ends where it began, so the starting pair
+  occurs 5 times, the others 4. Per participant every pair now starts 2 of the 8 miniblocks of
+  its condition (`start_plan`), so every pair has exactly 34 trials = 30 valid + 2 T1- + 2
+  T2-omitted per participant (before this, equal only on average). The transition from the last
+  trial of a miniblock to the first of the next (same condition, across the break) is not
+  balanced.
+- Per participant, at the start of the learning task (user, Dec 4, 2026: embedded in the main
+  script, not a separate one): `main_task.py` (main task step 5) = dialog -> `sequence_files.prepare()`: if no sequence is saved for this participant/session, make
+  one with a new random seed (`secrets`; remade if identical to any saved sequence), check it,
+  save it to `<DATA_DIR>/sourcedata/setup/sub-033/ses-01/sub-033_ses-01_task-main_trials
+  .tsv/.json` (no answers; JSON: seed, group, pairs, first condition, check summary, settings,
+  column descriptions), read it back and check again; if one is saved (restart after a crash),
+  reuse it and check again, never replace it. Checks (`check_learning_trials(trial_list,
+  setup)`): miniblock and trial numbers, condition order, every transition once per miniblock,
+  positions = the condition's pairs, one T1- and one T2-omission from different pairs not before
+  trial 3, each round of 4 balanced, equal starts, equal counts per pair. Group =
+  (number - 1) % 4 + 1 (no dialog field yet).
+  Then (step 6, user, Dec 4, 2026) a figure of the checks (`sequence_plots.py`), **only
+  saved, never shown**, next to the list: `..._task-main_trials_check.png`; the check results
+  are appended (one entry per start) to `..._task-main_trials_check.txt`. The terminal prints
+  only "Set-up: all checks passed." (or "check FAILED" and the path of the .txt). Figure:
+  per condition 4 x 4 transition counts between trial types A-D (all 8) and trials per type
+  (30 / 2 / 2); bottom: session order, one column per miniblock, trials with one target where
+  they are, dashed line below trial 2. **The figure gives nothing away** (user): no target
+  positions, no "pair", no "conscious"/"nonconscious", no "omitted"; "condition 1" (=
+  conscious), "condition 2" (= nonconscious), "both targets", "T1 only", "T2 only" (checked by
+  scanning every text in the figure). Folder `sourcedata/setup/` (not "sequences"), as a path
+  may be printed.
+  Then window, refresh rate, and the screen
+  "Please wait for the experimenter." with a small
+  line at the bottom, "set-up OK - C to continue" (`EXPERIMENTER_KEY`) or "set-up error - see
+  terminal - Esc to quit" (C disabled). Words chosen so the participant learns nothing (no
+  "sequence", "pairs", conditions, numbers); group, seed and counts only in the
+  terminal and the plots. Names (user, Dec 4, 2026): nothing the participant may see says
+  "learning": script `main_task.py`, dialog "BlinkEEG main", files `task-main` (internal code
+  names such as `learning_trials()` unchanged). Then it continues; the trial loop is the next step (it ends there for now).
+  Tested with PsychoPy stubbed and a fake data folder (scratchpad `test_learning_start.py`,
+  `test_make_sequence.py`): new -> saved; restart -> reused (same seed); a changed position in
+  the file -> error screen, only Esc; 7 kinds of broken lists caught; 1200 seeds pass.
+Trial loop (main task step 7, Dec 4, 2026; `main_task.py`, waiting for the user to run it):
+- After C: "Press SPACE to start." + countdown, then the trials of the list in order. Each
+  trial: `main_trial.run_main_trial` -> "1?", "2?" (click) -> "Seen 1?", "Seen 2?" -> fixation
+  for a random ITI (`ITI_DURATIONS`). Before every miniblock but the first: "Short break. k of
+  16 parts done. Press SPACE when you are ready to continue." + countdown (neutral wording, no
+  condition). At the end: "This part is over. Thank you! Please wait for the experimenter."
+- Saved after every trial (BIDS, as the calibration): `sub-*/ses-*/beh/sub-*_ses-*_task-main_run-N
+  _beh.tsv/.json` and scans.tsv. Columns: miniblock, trial, condition, pair, kind, t1, t2,
+  expected_t1/t2, mask_contrast, loc1/2 (+ rt from the target's onset, cursor start x/y, click
+  x/y), vis1/2 (+ rt), t1_onset (from the run start), measured t1/mask1/t2/mask2 durations, soa,
+  frame_drop (`main_trial.frame_drop`: any target/ISI/mask > planned + half a frame), iti.
+  Sidecar: column descriptions, group, seed, pairs, first condition, mask contrasts, refresh
+  rate, frame counts, settings, Complete/TrialsDone. The terminal prints only the number of
+  trials saved and of trials with a skipped frame.
+- Mask contrast: **temporary** fixed `MAIN_CONTRASTS` = 0.05 (conscious) / 0.9 (nonconscious),
+  as in `try_main_trial.py`; open decision 5 (from the calibration threshold; fixed or
+  adaptive).
+- Not yet: instructions and practice, EEG triggers, resuming after a crash (a restart reuses
+  the trial list but starts again at miniblock 1 in a new run file).
+- Tested with PsychoPy stubbed (scratchpad `test_main_loop.py`): 272 rows, all columns
+  described in the sidecar, 15 breaks (1-15 of 16), omitted targets n/a, a lengthened T2 flagged
+  as frame drop, a stop at trial 40 leaves 39 saved rows with Complete false, both runs in
+  scans.tsv.
+- 2022 had 468 trials max (3 blocks x 6 miniblocks x 26), not 456; 33/40 did 3 blocks, 6 did
+  2, 1 did 1.
 
 ## Open decisions (ask the user)
 

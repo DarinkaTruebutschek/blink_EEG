@@ -59,3 +59,12 @@ def measured_durations(onsets):
     durations = {a: onsets[b] - onsets[a] for a, b in zip(parts, parts[1:])}
     durations["t1_to_t2"] = onsets["t2"] - onsets["t1"]     # stimulus onset asynchrony
     return durations
+
+
+def frame_drop(durations, frames, refresh_hz):
+    """True if a target, ISI or mask of the trial lasted more than half a frame longer than
+    planned (a frame was skipped; as timing.frame_drop for the calibration)."""
+    frame = 1 / refresh_hz
+    planned = {"t1": "target", "isi1": "isi", "mask1": "mask",
+               "t2": "target", "isi2": "isi", "mask2": "mask"}
+    return any(durations[part] > (frames[k] + 0.5) * frame for part, k in planned.items())

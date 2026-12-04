@@ -38,3 +38,17 @@ CALIBRATION_INSTRUCTIONS = [
     "Answer with the keys 1 to 4. You do not need to hurry.\n\n"
     "Press SPACE to start.",
 ]
+
+
+# Learning task, set-up screen. The participant may see it, so it must not reveal anything about
+# the task (no "sequence", "pairs", conditions or numbers); the details go to the terminal.
+SETUP_DONE = "Please wait for the experimenter."
+SETUP_STATUS_OK = "set-up OK - C to continue"           # small, at the bottom: for the experimenter
+SETUP_STATUS_FAILED = "set-up error - see terminal - Esc to quit"
+
+# Main task: start and breaks between miniblocks (neutral: "part", nothing about conditions)
+MAIN_START = "Press SPACE to start."
+MAIN_BREAK = ("Short break.\n\n"
+              "{done} of {total} parts done.\n\n"
+              "Press SPACE when you are ready to continue.")
+MAIN_END = "This part is over. Thank you!\n\nPlease wait for the experimenter."
